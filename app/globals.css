@@ -1,26 +1,128 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.75rem;
+  --background: #f8fafb;
+  --foreground: #0f1b2d;
+  --card: #ffffff;
+  --card-foreground: #0f1b2d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b2d;
+  --primary: #34c08b;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f8f0;
+  --secondary-foreground: #1e8e63;
+  --muted: #f1f5f7;
+  --muted-foreground: #7b8798;
+  --accent: #e6f8f0;
+  --accent-foreground: #2e6a63;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e6ecf0;
+  --input: #dfe7ec;
+  --ring: #34c08b;
+
+  /* Brand rail & surface accents from reference design */
+  --rail: #2e6a63;
+  --rail-foreground: #ffffff;
+  --rail-accent: #41c995;
+
+  /* Semantic ticket status & priority tokens */
+  --status-open-bg: #e6f8f0;
+  --status-open-fg: #26a976;
+  --status-progress-bg: #fef3c7;
+  --status-progress-fg: #b45309;
+  --status-resolved-bg: #dcfce7;
+  --status-resolved-fg: #15803d;
+  --priority-high-bg: #fee2e2;
+  --priority-high-fg: #b91c1c;
+  --priority-medium-bg: #ffedd5;
+  --priority-medium-fg: #c2410c;
+  --priority-low-bg: #f1f5f7;
+  --priority-low-fg: #475569;
+}
+
+.dark {
+  --background: #0c1413;
+  --foreground: #f1f5f4;
+  --card: #131e1d;
+  --card-foreground: #f1f5f4;
+  --popover: #131e1d;
+  --popover-foreground: #f1f5f4;
+  --primary: #3ec490;
+  --primary-foreground: #06281e;
+  --secondary: #16362e;
+  --secondary-foreground: #6ee7b7;
+  --muted: #1a2826;
+  --muted-foreground: #8da29e;
+  --accent: #183b34;
+  --accent-foreground: #6ee7b7;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #233533;
+  --input: #2a3f3c;
+  --ring: #3ec490;
+
+  /* Brand rail & surface accents (dark) */
+  --rail: #15332f;
+  --rail-foreground: #f1f5f4;
+  --rail-accent: #3ec490;
+
+  /* Semantic ticket status & priority tokens (dark) */
+  --status-open-bg: #12382b;
+  --status-open-fg: #5eead4;
+  --status-progress-bg: #451a03;
+  --status-progress-fg: #fcd34d;
+  --status-resolved-bg: #064e3b;
+  --status-resolved-fg: #6ee7b7;
+  --priority-high-bg: #450a0a;
+  --priority-high-fg: #fca5a5;
+  --priority-medium-bg: #431407;
+  --priority-medium-fg: #fb923c;
+  --priority-low-bg: #1a2826;
+  --priority-low-fg: #8da29e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-accent: var(--rail-accent);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
 }

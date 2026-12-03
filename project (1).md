@@ -250,9 +250,40 @@ Recommended shadcn/ui components:
 -   Use tables for ticket lists on desktop.
 -   Ensure ticket lists remain usable on smaller screens.
 -   Use badges to distinguish ticket statuses and priorities.
+-   Support both light mode and dark mode with a theme toggle.
 -   Include loading, empty, validation-error, and API-error states.
 -   Use confirmation dialogs for important actions.
 -   Keep forms simple and avoid unnecessary fields.
+
+### Color Palette & Theme (Slate & Cobalt)
+
+The interface will support both **Light Mode** and **Dark Mode** using the
+**Slate & Cobalt** palette mapped to CSS variables in Tailwind CSS /
+`shadcn/ui`.
+
+#### Surface & Brand Tokens
+
+  Token                Light Mode   Dark Mode    Usage
+  -------------------- ------------ ------------ ----------------------------------
+  Background           `#F8FAFC`    `#0B1120`    Page canvas
+  Card / Surface       `#FFFFFF`    `#111827`    Cards, tables, modals, panels
+  Muted / Sidebar      `#F1F5F9`    `#1E293B`    Sidebar, table headers, subtle fills
+  Border               `#E2E8F0`    `#263244`    Dividers, card and input borders
+  Foreground           `#0F172A`    `#F8FAFC`    Primary text and headings
+  Muted Foreground     `#64748B`    `#94A3B8`    Secondary labels, timestamps, metadata
+  Primary              `#2563EB`    `#3B82F6`    Primary buttons, active links, focus
+  Primary Foreground   `#FFFFFF`    `#FFFFFF`    Text/icons on primary buttons
+
+#### Semantic Status & Priority Badge Tokens
+
+  Meaning               Light Mode (Text / Bg)     Dark Mode (Text / Bg)
+  --------------------- -------------------------- --------------------------
+  Status: Open          `#1D4ED8` / `#DBEAFE`      `#93C5FD` / `#1E3A8A`
+  Status: In Progress   `#B45309` / `#FEF3C7`      `#FCD34D` / `#451A03`
+  Status: Resolved      `#047857` / `#D1FAE5`      `#6EE7B7` / `#064E3B`
+  Priority: High        `#B91C1C` / `#FEE2E2`      `#FCA5A5` / `#450A0A`
+  Priority: Medium      `#C2410C` / `#FFEDD5`      `#FB923C` / `#431407`
+  Priority: Low         `#475569` / `#F1F5F9`      `#94A3B8` / `#1E293B`
 
 ## 8. Backend and API Requirements
 
