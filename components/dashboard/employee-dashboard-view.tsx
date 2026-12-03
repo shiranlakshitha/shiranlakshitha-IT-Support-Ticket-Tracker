@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { CheckCircle2, Plus, Ticket } from "lucide-react";
+import { CheckCircle2, Ticket } from "lucide-react";
 
 import { DashboardKpiCard } from "@/components/dashboard/dashboard-kpi-card";
 import { RecentTicketPanel } from "@/components/dashboard/recent-ticket-panel";
@@ -10,7 +9,6 @@ import {
   TicketPriorityBadge,
   TicketStatusBadge,
 } from "@/components/dashboard/ticket-status-badge";
-import { Button } from "@/components/ui/button";
 import {
   getEmployeeDashboardData,
   getSampleEmployeeDashboardData,
@@ -69,25 +67,6 @@ export function EmployeeDashboardView() {
             </span>
           </div>
         )}
-
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold text-foreground">
-              My Support Overview
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Track your submitted issues and recent support progress
-            </p>
-          </div>
-          <Button
-            render={<Link href="/tickets/new" />}
-            nativeButton={false}
-            className="h-10 rounded-full px-5 text-xs font-medium shadow-none"
-          >
-            <Plus className="size-4" />
-            New Ticket
-          </Button>
-        </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Card 1: My Tickets */}

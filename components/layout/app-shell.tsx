@@ -11,7 +11,6 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
-  PlusCircle,
   Search,
   Ticket,
   User,
@@ -39,14 +38,12 @@ const SUPPORT_NAV: NavItem[] = [
 const EMPLOYEE_NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid, matchExact: true },
   { label: "My Tickets", href: "/tickets", icon: Ticket },
-  { label: "New Ticket", href: "/tickets/new", icon: PlusCircle },
   { label: "Support View", href: "/support", icon: ArrowLeftRight },
 ];
 
 function getPageTitle(pathname: string): string {
   if (pathname === "/support" || pathname === "/dashboard") return "Dashboard";
   if (pathname.startsWith("/support/tickets")) return "Tickets";
-  if (pathname.startsWith("/tickets/new")) return "New Ticket";
   if (pathname.startsWith("/tickets")) return "My Tickets";
   if (pathname.startsWith("/profile")) return "Profile";
   return "Dashboard";

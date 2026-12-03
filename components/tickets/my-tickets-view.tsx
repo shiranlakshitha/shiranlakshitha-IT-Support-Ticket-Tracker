@@ -6,6 +6,7 @@ import {
   Filter,
   LayoutGrid,
   List,
+  Pencil,
   Plus,
   RotateCcw,
   Search,
@@ -16,6 +17,7 @@ import {
   TicketPriorityBadge,
   TicketStatusBadge,
 } from "@/components/dashboard/ticket-status-badge";
+import { TicketModal } from "@/components/tickets/ticket-modal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -57,6 +59,10 @@ export function MyTicketsView() {
   );
   const [isDemoData, setIsDemoData] = React.useState(true);
   const [isLoading, setIsLoading] = React.useState(false);
+
+  const [modalOpen, setModalOpen] = React.useState(false);
+  const [editingTicket, setEditingTicket] =
+    React.useState<TicketSummary | null>(null);
 
   const activeFilterCount =
     (status !== "all" ? 1 : 0) +
@@ -101,6 +107,24 @@ export function MyTicketsView() {
     setCategory("all");
   }
 
+  function openAddModal() {
+    setEditingTicket(null);
+    setModalOpen(true);
+  }
+
+  function openEditModal(ticket: TicketSummary) {
+    setEditingTicket(ticket);
+    setModalOpen(true);
+  }
+
+  function handleModalSuccess(saved: TicketSummary, mode: "create" | "edit") {
+    setTickets((prev) =>
+      mode === "create"
+        ? [saved, ...prev]
+        : prev.map((item) => (item.id === saved.id ? saved : item))
+    );
+  }
+
   const displayedTickets = tickets.slice(0, visibleCount);
 
   return (
@@ -116,7 +140,7 @@ export function MyTicketsView() {
         </div>
       )}
 
-      {/* Top Toolbar matching Tickets.png */}
+      {/* Top Toolbar matching Tickets.png & Assignee.png */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-sm text-foreground">
           Total:{" "}
@@ -138,7 +162,7 @@ export function MyTicketsView() {
             />
           </div>
 
-          {/* Filter pill button matching Tickets.png */}
+          {/* Filter pill button */}
           <Button
             type="button"
             variant="outline"
@@ -189,12 +213,12 @@ export function MyTicketsView() {
           </div>
 
           <Button
-            render={<Link href="/tickets/new" />}
-            nativeButton={false}
-            className="h-10 rounded-full px-4 text-xs font-medium shadow-none"
+            type="button"
+            onClick={openAddModal}
+            className="h-10 cursor-pointer rounded-full px-4 text-xs font-medium shadow-none"
           >
             <Plus className="size-4" />
-            New Ticket
+            Add Ticket
           </Button>
         </div>
       </div>
@@ -296,7 +320,6 @@ export function MyTicketsView() {
           ))}
         </div>
       ) : tickets.length === 0 ? (
-        /* Empty State */
         <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-14 text-center shadow-none ring-0">
           <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
             <Ticket className="size-6" />
@@ -310,7 +333,7 @@ export function MyTicketsView() {
             <p className="text-sm text-muted-foreground">
               {hasAnyCriteria
                 ? "Try clearing your search or adjusting the status, priority, or category filters."
-                : "Create your first IT support ticket and our team will assist you."}
+                : "Add your first IT support ticket and our team will assist you."}
             </p>
           </div>
           {hasAnyCriteria ? (
@@ -325,68 +348,77 @@ export function MyTicketsView() {
             </Button>
           ) : (
             <Button
-              render={<Link href="/tickets/new" />}
-              nativeButton={false}
-              className="mt-2 h-10 rounded-full px-5 text-xs font-medium shadow-none"
+              type="button"
+              onClick={openAddModal}
+              className="mt-2 h-10 cursor-pointer rounded-full px-5 text-xs font-medium shadow-none"
             >
               <Plus className="size-4" />
-              Create Ticket
+              Add Ticket
             </Button>
           )}
         </Card>
       ) : viewMode === "grid" ? (
-        /* 3-Column Card Grid matching Tickets.png */
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {displayedTickets.map((ticket) => (
-            <Link
+            <div
               key={ticket.id}
-              href={`/tickets/${ticket.id}`}
-              className="group block rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
+              className="group relative rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
             >
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label={`Edit ${ticket.ticketNumber}`}
+                  onClick={() => openEditModal(ticket)}
+                  className="size-8 cursor-pointer rounded-full border-border shadow-none"
+                >
+                  <Pencil className="size-3.5 text-foreground" />
+                </Button>
                 <TicketStatusBadge status={ticket.status} />
               </div>
 
-              <div className="mt-3 flex items-center gap-3 pb-4 border-b border-border">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                  <Ticket className="size-4" />
-                </span>
-                <h2 className="line-clamp-1 text-sm font-semibold text-foreground group-hover:text-accent-foreground">
-                  {ticket.title}
-                </h2>
-              </div>
+              <Link href={`/tickets/${ticket.id}`} className="block">
+                <div className="mt-3 flex items-center gap-3 pb-4 border-b border-border">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+                    <Ticket className="size-4" />
+                  </span>
+                  <h2 className="line-clamp-1 text-sm font-semibold text-foreground group-hover:text-accent-foreground">
+                    {ticket.title}
+                  </h2>
+                </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
-                <div>
-                  <div className="text-muted-foreground">Category</div>
-                  <div className="mt-0.5 font-semibold text-foreground">
-                    {ticket.category}
+                <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                  <div>
+                    <div className="text-muted-foreground">Category</div>
+                    <div className="mt-0.5 font-semibold text-foreground">
+                      {ticket.category}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-muted-foreground">Submitted</div>
+                    <div className="mt-0.5 font-semibold text-foreground">
+                      {SHORT_DATE.format(new Date(ticket.createdAt))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-muted-foreground">Priority</div>
+                    <div className="mt-1">
+                      <TicketPriorityBadge priority={ticket.priority} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-muted-foreground">Ticket ID</div>
+                    <div className="mt-0.5 font-mono font-semibold text-foreground">
+                      {ticket.ticketNumber}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="text-muted-foreground">Submitted</div>
-                  <div className="mt-0.5 font-semibold text-foreground">
-                    {SHORT_DATE.format(new Date(ticket.createdAt))}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-muted-foreground">Priority</div>
-                  <div className="mt-1">
-                    <TicketPriorityBadge priority={ticket.priority} />
-                  </div>
-                </div>
-                <div>
-                  <div className="text-muted-foreground">Ticket ID</div>
-                  <div className="mt-0.5 font-mono font-semibold text-foreground">
-                    {ticket.ticketNumber}
-                  </div>
-                </div>
-              </div>
-            </Link>
+              </Link>
+            </div>
           ))}
         </div>
       ) : (
-        /* Desktop Table View */
         <Card className="overflow-hidden rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -399,6 +431,7 @@ export function MyTicketsView() {
                   <th className="px-5 py-3.5">Priority</th>
                   <th className="px-5 py-3.5">Assigned To</th>
                   <th className="px-5 py-3.5">Submitted</th>
+                  <th className="px-5 py-3.5 text-right">Edit</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -438,6 +471,18 @@ export function MyTicketsView() {
                     <td className="px-5 py-3.5 text-xs text-muted-foreground">
                       {SHORT_DATE.format(new Date(ticket.createdAt))}
                     </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={`Edit ${ticket.ticketNumber}`}
+                        onClick={() => openEditModal(ticket)}
+                        className="size-8 cursor-pointer rounded-full border-border shadow-none"
+                      >
+                        <Pencil className="size-3.5 text-foreground" />
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -446,7 +491,6 @@ export function MyTicketsView() {
         </Card>
       )}
 
-      {/* Load More pill matching Tickets.png */}
       {visibleCount < tickets.length && !isLoading && (
         <div className="mt-8 flex justify-center">
           <Button
@@ -459,6 +503,13 @@ export function MyTicketsView() {
           </Button>
         </div>
       )}
+
+      <TicketModal
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        ticket={editingTicket}
+        onSuccess={handleModalSuccess}
+      />
     </div>
   );
 }

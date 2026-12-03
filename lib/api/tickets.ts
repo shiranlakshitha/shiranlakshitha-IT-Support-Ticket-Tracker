@@ -1,4 +1,6 @@
+import { ApiError } from "@/lib/api/auth";
 import { API_BASE_URL, SAMPLE_TICKETS } from "@/lib/data/sample-tickets";
+import type { TicketFormInput } from "@/lib/validations/ticket";
 import type {
   TicketCategory,
   TicketPriority,
@@ -92,4 +94,81 @@ export async function getMyTickets(filters: TicketFilters = {}): Promise<{
     tickets: getSampleMyTickets(filters),
     isDemoData: true,
   };
+}
+
+async function sendTicketMutation(
+  endpoint: string,
+  method: "POST" | "PATCH",
+  input: TicketFormInput,
+  fallbackTicket: () => TicketSummary
+): Promise<{ ticket: TicketSummary; isDemoData: boolean }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(input),
+    });
+
+    const data = (await response.json().catch(() => null)) as
+      | (TicketSummary & { ticket?: TicketSummary; message?: string })
+      | null;
+
+    if (!response.ok) {
+      throw new ApiError(
+        data?.message || "Failed to save support ticket.",
+        response.status
+      );
+    }
+
+    const ticket = data?.ticket ?? (data as TicketSummary | null);
+    if (!ticket?.id) {
+      throw new ApiError("Unexpected response from ticket server.", 502);
+    }
+
+    return { ticket, isDemoData: false };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    return { ticket: fallbackTicket(), isDemoData: true };
+  }
+}
+
+export function createTicket(
+  input: TicketFormInput
+): Promise<{ ticket: TicketSummary; isDemoData: boolean }> {
+  return sendTicketMutation("/tickets", "POST", input, () => {
+    const now = new Date().toISOString();
+    const numericId = Math.floor(1235 + Math.random() * 8000);
+    return {
+      id: `tkt-${numericId}`,
+      ticketNumber: `TKT-${numericId}`,
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      priority: input.priority,
+      status: "open",
+      createdBy: {
+        id: "emp-1",
+        name: "Brent Rodriguez",
+        email: "brent.rodriguez@company.com",
+      },
+      assignedTo: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+  });
+}
+
+export function updateTicket(
+  existing: TicketSummary,
+  input: TicketFormInput
+): Promise<{ ticket: TicketSummary; isDemoData: boolean }> {
+  return sendTicketMutation(`/tickets/${existing.id}`, "PATCH", input, () => ({
+    ...existing,
+    title: input.title,
+    description: input.description,
+    category: input.category,
+    priority: input.priority,
+    updatedAt: new Date().toISOString(),
+  }));
 }
