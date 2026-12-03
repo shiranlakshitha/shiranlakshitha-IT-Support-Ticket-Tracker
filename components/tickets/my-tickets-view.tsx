@@ -1,0 +1,464 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import {
+  Filter,
+  LayoutGrid,
+  List,
+  Plus,
+  RotateCcw,
+  Search,
+  Ticket,
+} from "lucide-react";
+
+import {
+  TicketPriorityBadge,
+  TicketStatusBadge,
+} from "@/components/dashboard/ticket-status-badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  getMyTickets,
+  getSampleMyTickets,
+  TICKET_CATEGORIES,
+  type TicketFilters,
+} from "@/lib/api/tickets";
+import { cn } from "@/lib/utils";
+import type {
+  TicketCategory,
+  TicketPriority,
+  TicketStatus,
+  TicketSummary,
+} from "@/types/ticket";
+
+const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const INITIAL_VISIBLE = 6;
+
+export function MyTicketsView() {
+  const [search, setSearch] = React.useState("");
+  const [status, setStatus] = React.useState<TicketStatus | "all">("all");
+  const [priority, setPriority] = React.useState<TicketPriority | "all">("all");
+  const [category, setCategory] = React.useState<TicketCategory | "all">("all");
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid");
+  const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE);
+
+  const [tickets, setTickets] = React.useState<TicketSummary[]>(() =>
+    getSampleMyTickets()
+  );
+  const [isDemoData, setIsDemoData] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  const activeFilterCount =
+    (status !== "all" ? 1 : 0) +
+    (priority !== "all" ? 1 : 0) +
+    (category !== "all" ? 1 : 0);
+
+  const hasAnyCriteria = activeFilterCount > 0 || search.trim().length > 0;
+
+  React.useEffect(() => {
+    let active = true;
+    const filters: TicketFilters = {
+      search,
+      status,
+      priority,
+      category,
+    };
+
+    const timer = window.setTimeout(() => {
+      setIsLoading(true);
+      getMyTickets(filters)
+        .then((result) => {
+          if (!active) return;
+          setTickets(result.tickets);
+          setIsDemoData(result.isDemoData);
+          setVisibleCount(INITIAL_VISIBLE);
+        })
+        .finally(() => {
+          if (active) setIsLoading(false);
+        });
+    }, 150);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [search, status, priority, category]);
+
+  function resetFilters() {
+    setSearch("");
+    setStatus("all");
+    setPriority("all");
+    setCategory("all");
+  }
+
+  const displayedTickets = tickets.slice(0, visibleCount);
+
+  return (
+    <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">
+      {isDemoData && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
+          <span>
+            Showing sample employee tickets while the Express API is offline.
+          </span>
+          <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-secondary-foreground">
+            Preview
+          </span>
+        </div>
+      )}
+
+      {/* Top Toolbar matching Tickets.png */}
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-sm text-foreground">
+          Total:{" "}
+          <span className="font-bold">
+            {tickets.length} {tickets.length === 1 ? "Ticket" : "Tickets"}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Search input */}
+          <div className="relative flex-1 sm:w-64 sm:flex-initial">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search title or ticket #..."
+              aria-label="Search tickets by title or ticket number"
+              className="h-10 rounded-full border-border bg-card pl-9 pr-4 text-xs dark:bg-card"
+            />
+          </div>
+
+          {/* Filter pill button matching Tickets.png */}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            className={cn(
+              "h-10 cursor-pointer rounded-full border-border bg-card px-4 text-xs font-medium shadow-none",
+              (filtersOpen || activeFilterCount > 0) &&
+                "border-primary text-accent-foreground"
+            )}
+          >
+            <span>Filter</span>
+            <Filter className="size-3.5" />
+            {activeFilterCount > 0 && (
+              <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                {activeFilterCount}
+              </span>
+            )}
+          </Button>
+
+          {/* Grid / Table view switch */}
+          <div className="hidden sm:inline-flex items-center rounded-full border border-border bg-card p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              aria-label="Card grid view"
+              className={cn(
+                "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
+                viewMode === "grid"
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <LayoutGrid className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              aria-label="Table view"
+              className={cn(
+                "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
+                viewMode === "table"
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <List className="size-3.5" />
+            </button>
+          </div>
+
+          <Button
+            render={<Link href="/tickets/new" />}
+            nativeButton={false}
+            className="h-10 rounded-full px-4 text-xs font-medium shadow-none"
+          >
+            <Plus className="size-4" />
+            New Ticket
+          </Button>
+        </div>
+      </div>
+
+      {/* Collapsible Filter Strip */}
+      {filtersOpen && (
+        <Card className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-none ring-0">
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="filter-status"
+                className="text-xs font-semibold text-foreground"
+              >
+                Status
+              </Label>
+              <select
+                id="filter-status"
+                value={status}
+                onChange={(e) =>
+                  setStatus(e.target.value as TicketStatus | "all")
+                }
+                className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="all">All Statuses</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="filter-priority"
+                className="text-xs font-semibold text-foreground"
+              >
+                Priority
+              </Label>
+              <select
+                id="filter-priority"
+                value={priority}
+                onChange={(e) =>
+                  setPriority(e.target.value as TicketPriority | "all")
+                }
+                className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="all">All Priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="filter-category"
+                className="text-xs font-semibold text-foreground"
+              >
+                Category
+              </Label>
+              <select
+                id="filter-category"
+                value={category}
+                onChange={(e) =>
+                  setCategory(e.target.value as TicketCategory | "all")
+                }
+                className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <option value="all">All Categories</option>
+                {TICKET_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetFilters}
+              disabled={!hasAnyCriteria}
+              className="h-10 cursor-pointer rounded-full border-border px-4 text-xs font-medium shadow-none"
+            >
+              <RotateCcw className="size-3.5" />
+              Reset
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {/* Loading Skeleton */}
+      {isLoading ? (
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="h-52 animate-pulse rounded-2xl border border-border bg-card p-5"
+            />
+          ))}
+        </div>
+      ) : tickets.length === 0 ? (
+        /* Empty State */
+        <Card className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card px-6 py-14 text-center shadow-none ring-0">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
+            <Ticket className="size-6" />
+          </span>
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-foreground">
+              {hasAnyCriteria
+                ? "No matching tickets found"
+                : "You have no support tickets yet"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {hasAnyCriteria
+                ? "Try clearing your search or adjusting the status, priority, or category filters."
+                : "Create your first IT support ticket and our team will assist you."}
+            </p>
+          </div>
+          {hasAnyCriteria ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetFilters}
+              className="mt-2 h-10 cursor-pointer rounded-full border-border px-5 text-xs font-medium shadow-none"
+            >
+              <RotateCcw className="size-3.5" />
+              Clear Filters
+            </Button>
+          ) : (
+            <Button
+              render={<Link href="/tickets/new" />}
+              nativeButton={false}
+              className="mt-2 h-10 rounded-full px-5 text-xs font-medium shadow-none"
+            >
+              <Plus className="size-4" />
+              Create Ticket
+            </Button>
+          )}
+        </Card>
+      ) : viewMode === "grid" ? (
+        /* 3-Column Card Grid matching Tickets.png */
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {displayedTickets.map((ticket) => (
+            <Link
+              key={ticket.id}
+              href={`/tickets/${ticket.id}`}
+              className="group block rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50"
+            >
+              <div className="flex justify-end">
+                <TicketStatusBadge status={ticket.status} />
+              </div>
+
+              <div className="mt-3 flex items-center gap-3 pb-4 border-b border-border">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+                  <Ticket className="size-4" />
+                </span>
+                <h2 className="line-clamp-1 text-sm font-semibold text-foreground group-hover:text-accent-foreground">
+                  {ticket.title}
+                </h2>
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                <div>
+                  <div className="text-muted-foreground">Category</div>
+                  <div className="mt-0.5 font-semibold text-foreground">
+                    {ticket.category}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Submitted</div>
+                  <div className="mt-0.5 font-semibold text-foreground">
+                    {SHORT_DATE.format(new Date(ticket.createdAt))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Priority</div>
+                  <div className="mt-1">
+                    <TicketPriorityBadge priority={ticket.priority} />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Ticket ID</div>
+                  <div className="mt-0.5 font-mono font-semibold text-foreground">
+                    {ticket.ticketNumber}
+                  </div>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        /* Desktop Table View */
+        <Card className="overflow-hidden rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
+                <tr>
+                  <th className="px-5 py-3.5">Ticket ID</th>
+                  <th className="px-5 py-3.5">Title</th>
+                  <th className="px-5 py-3.5">Category</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Priority</th>
+                  <th className="px-5 py-3.5">Assigned To</th>
+                  <th className="px-5 py-3.5">Submitted</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {displayedTickets.map((ticket) => (
+                  <tr
+                    key={ticket.id}
+                    className="transition-colors hover:bg-muted/40"
+                  >
+                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-foreground">
+                      <Link
+                        href={`/tickets/${ticket.id}`}
+                        className="hover:text-accent-foreground hover:underline"
+                      >
+                        {ticket.ticketNumber}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold text-foreground">
+                      <Link
+                        href={`/tickets/${ticket.id}`}
+                        className="hover:text-accent-foreground hover:underline"
+                      >
+                        {ticket.title}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-muted-foreground">
+                      {ticket.category}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <TicketStatusBadge status={ticket.status} />
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <TicketPriorityBadge priority={ticket.priority} />
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-muted-foreground">
+                      {ticket.assignedTo?.name ?? "Unassigned"}
+                    </td>
+                    <td className="px-5 py-3.5 text-xs text-muted-foreground">
+                      {SHORT_DATE.format(new Date(ticket.createdAt))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {/* Load More pill matching Tickets.png */}
+      {visibleCount < tickets.length && !isLoading && (
+        <div className="mt-8 flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setVisibleCount((c) => c + 6)}
+            className="h-10 cursor-pointer rounded-full border-border bg-card px-7 text-xs font-medium shadow-none"
+          >
+            Load More
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
