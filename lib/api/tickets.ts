@@ -1,11 +1,16 @@
 import { ApiError } from "@/lib/api/auth";
-import { API_BASE_URL, SAMPLE_TICKETS } from "@/lib/data/sample-tickets";
+import {
+  API_BASE_URL,
+  SAMPLE_ASSIGNEES,
+  SAMPLE_TICKETS,
+} from "@/lib/data/sample-tickets";
 import type { TicketFormInput } from "@/lib/validations/ticket";
 import type {
   TicketCategory,
   TicketPriority,
   TicketStatus,
   TicketSummary,
+  UserSummary,
 } from "@/types/ticket";
 
 export interface TicketFilters {
@@ -13,6 +18,7 @@ export interface TicketFilters {
   status?: TicketStatus | "all";
   priority?: TicketPriority | "all";
   category?: TicketCategory | "all";
+  assignedTo?: string;
 }
 
 export const TICKET_CATEGORIES: TicketCategory[] = [
@@ -40,25 +46,23 @@ function filterTicketsLocally(
     if (filters.category && filters.category !== "all") {
       if (ticket.category !== filters.category) return false;
     }
+    if (filters.assignedTo && filters.assignedTo !== "all") {
+      if (filters.assignedTo === "unassigned") {
+        if (ticket.assignedTo !== null) return false;
+      } else if (ticket.assignedTo?.id !== filters.assignedTo) {
+        return false;
+      }
+    }
     if (query) {
-      const haystack = `${ticket.title} ${ticket.ticketNumber}`.toLowerCase();
+      const haystack =
+        `${ticket.title} ${ticket.ticketNumber} ${ticket.createdBy.name}`.toLowerCase();
       if (!haystack.includes(query)) return false;
     }
     return true;
   });
 }
 
-export function getSampleMyTickets(filters: TicketFilters = {}): TicketSummary[] {
-  const employeeTickets = SAMPLE_TICKETS.filter(
-    (ticket) => ticket.createdBy.id === "emp-1"
-  );
-  return filterTicketsLocally(employeeTickets, filters);
-}
-
-export async function getMyTickets(filters: TicketFilters = {}): Promise<{
-  tickets: TicketSummary[];
-  isDemoData: boolean;
-}> {
+function buildTicketQueryString(filters: TicketFilters): string {
   const params = new URLSearchParams();
   if (filters.search?.trim()) params.set("search", filters.search.trim());
   if (filters.status && filters.status !== "all") {
@@ -70,9 +74,19 @@ export async function getMyTickets(filters: TicketFilters = {}): Promise<{
   if (filters.category && filters.category !== "all") {
     params.set("category", filters.category);
   }
+  if (filters.assignedTo && filters.assignedTo !== "all") {
+    params.set("assignedTo", filters.assignedTo);
+  }
+  return params.toString();
+}
 
-  const queryString = params.toString();
-  const url = `${API_BASE_URL}/tickets/my${queryString ? `?${queryString}` : ""}`;
+async function fetchTicketCollection(
+  endpoint: string,
+  filters: TicketFilters,
+  fallback: () => TicketSummary[]
+): Promise<{ tickets: TicketSummary[]; isDemoData: boolean }> {
+  const queryString = buildTicketQueryString(filters);
+  const url = `${API_BASE_URL}${endpoint}${queryString ? `?${queryString}` : ""}`;
 
   try {
     const response = await fetch(url, {
@@ -91,9 +105,44 @@ export async function getMyTickets(filters: TicketFilters = {}): Promise<{
   }
 
   return {
-    tickets: getSampleMyTickets(filters),
+    tickets: fallback(),
     isDemoData: true,
   };
+}
+
+export function getSampleMyTickets(filters: TicketFilters = {}): TicketSummary[] {
+  const employeeTickets = SAMPLE_TICKETS.filter(
+    (ticket) => ticket.createdBy.id === "emp-1"
+  );
+  return filterTicketsLocally(employeeTickets, filters);
+}
+
+export function getSampleSupportTickets(
+  filters: TicketFilters = {}
+): TicketSummary[] {
+  return filterTicketsLocally(SAMPLE_TICKETS, filters);
+}
+
+export function getSampleSupportAssignees(): UserSummary[] {
+  return SAMPLE_ASSIGNEES;
+}
+
+export function getMyTickets(filters: TicketFilters = {}): Promise<{
+  tickets: TicketSummary[];
+  isDemoData: boolean;
+}> {
+  return fetchTicketCollection("/tickets/my", filters, () =>
+    getSampleMyTickets(filters)
+  );
+}
+
+export function getSupportTickets(filters: TicketFilters = {}): Promise<{
+  tickets: TicketSummary[];
+  isDemoData: boolean;
+}> {
+  return fetchTicketCollection("/support/tickets", filters, () =>
+    getSampleSupportTickets(filters)
+  );
 }
 
 async function sendTicketMutation(
@@ -171,4 +220,89 @@ export function updateTicket(
     priority: input.priority,
     updatedAt: new Date().toISOString(),
   }));
+}
+
+export interface SupportTriageInput {
+  status: TicketStatus;
+  priority: TicketPriority;
+  assignedToId: string | null;
+}
+
+async function patchSupportField(
+  endpoint: string,
+  body: Record<string, unknown>
+): Promise<TicketSummary | null> {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(body),
+  });
+
+  const data = (await response.json().catch(() => null)) as
+    | (TicketSummary & { ticket?: TicketSummary; message?: string })
+    | null;
+
+  if (!response.ok) {
+    throw new ApiError(
+      data?.message || "Failed to update ticket.",
+      response.status
+    );
+  }
+
+  return data?.ticket ?? (data as TicketSummary | null);
+}
+
+export async function updateSupportTicketTriage(
+  existing: TicketSummary,
+  input: SupportTriageInput,
+  assignees: UserSummary[]
+): Promise<{ ticket: TicketSummary; isDemoData: boolean }> {
+  try {
+    let latest: TicketSummary = existing;
+
+    if (input.assignedToId !== (existing.assignedTo?.id ?? null)) {
+      const res = await patchSupportField(
+        `/support/tickets/${existing.id}/assign`,
+        { assignedTo: input.assignedToId }
+      );
+      if (res?.id) latest = res;
+    }
+
+    if (input.status !== existing.status) {
+      const res = await patchSupportField(
+        `/support/tickets/${existing.id}/status`,
+        { status: input.status }
+      );
+      if (res?.id) latest = res;
+    }
+
+    if (input.priority !== existing.priority) {
+      const res = await patchSupportField(
+        `/support/tickets/${existing.id}/priority`,
+        { priority: input.priority }
+      );
+      if (res?.id) latest = res;
+    }
+
+    return { ticket: latest, isDemoData: false };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+
+    const assignedUser =
+      input.assignedToId === null
+        ? null
+        : (assignees.find((a) => a.id === input.assignedToId) ?? null);
+
+    return {
+      ticket: {
+        ...existing,
+        status: input.status,
+        priority: input.priority,
+        assignedTo: assignedUser,
+        updatedAt: new Date().toISOString(),
+      },
+      isDemoData: true,
+    };
+  }
 }
