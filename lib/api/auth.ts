@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/data/sample-tickets";
 import type { LoginInput, RegisterInput } from "@/lib/validations/auth";
 
 export type UserRole = "employee" | "support";
@@ -7,6 +8,8 @@ export interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuthResponse {
@@ -23,10 +26,6 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-  "http://localhost:5000/api";
 
 async function postAuth<TPayload>(
   endpoint: string,
@@ -79,4 +78,54 @@ export function registerUser(
   input: Omit<RegisterInput, "confirmPassword">
 ): Promise<AuthResponse> {
   return postAuth("/auth/register", input);
+}
+
+export function getSampleCurrentUser(): AuthUser {
+  return {
+    id: "emp-1",
+    name: "Brent Rodriguez",
+    email: "brent.rodriguez@company.com",
+    role: "employee",
+    createdAt: "2026-09-14T09:00:00Z",
+    updatedAt: "2026-12-03T08:15:00Z",
+  };
+}
+
+export async function getCurrentUser(): Promise<{
+  user: AuthUser;
+  isDemoData: boolean;
+}> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      credentials: "include",
+    });
+
+    if (response.ok) {
+      const payload = (await response.json()) as
+        | AuthUser
+        | { user: AuthUser };
+      const user = "user" in payload ? payload.user : payload;
+      if (user?.id) {
+        return { user, isDemoData: false };
+      }
+    }
+  } catch {
+    // Backend not running yet; fall back to local preview user.
+  }
+
+  return {
+    user: getSampleCurrentUser(),
+    isDemoData: true,
+  };
+}
+
+export async function logoutUser(): Promise<void> {
+  try {
+    await fetch(`${API_BASE_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+    // Ignore network error when Express backend is offline.
+  }
 }

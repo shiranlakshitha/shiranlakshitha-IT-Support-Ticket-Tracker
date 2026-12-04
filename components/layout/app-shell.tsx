@@ -106,28 +106,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="mt-auto w-full pt-4 border-t border-white/15 flex flex-col items-center gap-2">
         <Link
-          href={isSupport ? "/support" : "/profile"}
+          href="/profile"
           onClick={onNavigate}
-          title={!showLabels ? "Account" : undefined}
+          title={!showLabels ? "Profile" : undefined}
           className={cn(
             "flex items-center gap-3 rounded-xl transition-colors",
             showLabels
               ? "w-full px-2.5 py-2 text-sm font-medium text-white/90 hover:bg-white/10"
-              : "justify-center"
+              : "justify-center",
+            pathname.startsWith("/profile") && showLabels && "bg-white/15"
           )}
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/12 text-white">
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/12 text-white",
+              pathname.startsWith("/profile") && "ring-2 ring-white"
+            )}
+          >
             {isSupport ? (
               <Headset className="size-[18px]" />
             ) : (
               <User className="size-[18px]" />
             )}
           </span>
-          {showLabels && (
-            <span className="truncate">
-              {isSupport ? "Support Staff" : "Employee"}
-            </span>
-          )}
+          {showLabels && <span className="truncate">Profile</span>}
         </Link>
 
         <Link
