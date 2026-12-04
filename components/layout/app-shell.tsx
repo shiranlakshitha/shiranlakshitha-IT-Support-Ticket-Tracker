@@ -43,8 +43,10 @@ const EMPLOYEE_NAV: NavItem[] = [
 
 function getPageTitle(pathname: string): string {
   if (pathname === "/support" || pathname === "/dashboard") return "Dashboard";
-  if (pathname.startsWith("/support/tickets")) return "Tickets";
-  if (pathname.startsWith("/tickets")) return "My Tickets";
+  if (pathname === "/support/tickets") return "Tickets";
+  if (pathname.startsWith("/support/tickets/")) return "Ticket Details";
+  if (pathname === "/tickets") return "My Tickets";
+  if (pathname.startsWith("/tickets/")) return "Ticket Details";
   if (pathname.startsWith("/profile")) return "Profile";
   return "Dashboard";
 }

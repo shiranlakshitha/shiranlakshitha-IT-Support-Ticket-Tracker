@@ -1,4 +1,8 @@
-import type { TicketSummary, UserSummary } from "@/types/ticket";
+import type {
+  TicketComment,
+  TicketSummary,
+  UserSummary,
+} from "@/types/ticket";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
@@ -231,5 +235,69 @@ export const SAMPLE_TICKETS: TicketSummary[] = [
     assignedTo: null,
     createdAt: "2026-11-22T12:00:00Z",
     updatedAt: "2026-11-22T12:00:00Z",
+  },
+];
+
+export const SAMPLE_COMMENTS: TicketComment[] = [
+  {
+    id: "cmt-1",
+    ticketId: "tkt-1234",
+    author: {
+      id: "sup-1",
+      name: "Deanna Jones",
+      role: "support",
+    },
+    message:
+      "Have you tried clearing your browser SSO cache and signing in from an incognito window?",
+    createdAt: "2026-12-03T08:15:00Z",
+    hasAttachment: true,
+  },
+  {
+    id: "cmt-2",
+    ticketId: "tkt-1234",
+    author: {
+      id: "emp-1",
+      name: "Brent Rodriguez",
+      role: "employee",
+    },
+    message:
+      "Yes, I tested in incognito too and it still stops right after the verification prompt.",
+    createdAt: "2026-12-03T08:28:00Z",
+  },
+  {
+    id: "cmt-3",
+    ticketId: "tkt-1233",
+    author: {
+      id: "sup-2",
+      name: "Marcus Vance",
+      role: "support",
+    },
+    message:
+      "Reviewing your VPN gateway logs now. Please share whether you are on split-tunnel mode.",
+    createdAt: "2026-12-03T07:30:00Z",
+  },
+  {
+    id: "cmt-4",
+    ticketId: "tkt-1231",
+    author: {
+      id: "sup-3",
+      name: "Priya Nair",
+      role: "support",
+    },
+    message:
+      "We ordered a replacement Thunderbolt 4 cable for your dock. Will update once it arrives at IT desk.",
+    createdAt: "2026-12-02T09:45:00Z",
+  },
+  {
+    id: "cmt-5",
+    ticketId: "tkt-1230",
+    author: {
+      id: "sup-4",
+      name: "Lucas Meyer",
+      role: "support",
+    },
+    message:
+      "Added you to the support-intake shared mailbox group. Changes propagate within 15 minutes.",
+    createdAt: "2026-12-01T15:20:00Z",
   },
 ];

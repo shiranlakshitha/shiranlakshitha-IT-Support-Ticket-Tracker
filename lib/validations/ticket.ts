@@ -25,3 +25,14 @@ export const ticketFormSchema = z.object({
 });
 
 export type TicketFormInput = z.infer<typeof ticketFormSchema>;
+
+export const commentFormSchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, "Comment message is required")
+    .min(2, "Comment must be at least 2 characters")
+    .max(2000, "Comment must be 2000 characters or fewer"),
+});
+
+export type CommentFormInput = z.infer<typeof commentFormSchema>;

@@ -35,6 +35,19 @@ export interface TicketSummary {
   hasAttachment?: boolean;
 }
 
+export interface TicketComment {
+  id: string;
+  ticketId: string;
+  author: {
+    id: string;
+    name: string;
+    role: "employee" | "support";
+  };
+  message: string;
+  createdAt: string;
+  hasAttachment?: boolean;
+}
+
 export interface DashboardStatusBreakdown {
   total: number;
   open: number;

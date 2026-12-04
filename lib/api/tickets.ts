@@ -2,11 +2,16 @@ import { ApiError } from "@/lib/api/auth";
 import {
   API_BASE_URL,
   SAMPLE_ASSIGNEES,
+  SAMPLE_COMMENTS,
   SAMPLE_TICKETS,
 } from "@/lib/data/sample-tickets";
-import type { TicketFormInput } from "@/lib/validations/ticket";
+import type {
+  CommentFormInput,
+  TicketFormInput,
+} from "@/lib/validations/ticket";
 import type {
   TicketCategory,
+  TicketComment,
   TicketPriority,
   TicketStatus,
   TicketSummary,
@@ -301,6 +306,110 @@ export async function updateSupportTicketTriage(
         priority: input.priority,
         assignedTo: assignedUser,
         updatedAt: new Date().toISOString(),
+      },
+      isDemoData: true,
+    };
+  }
+}
+
+export function getSampleTicketById(id: string): TicketSummary | null {
+  return SAMPLE_TICKETS.find((t) => t.id === id) ?? null;
+}
+
+export function getSampleTicketComments(ticketId: string): TicketComment[] {
+  return SAMPLE_COMMENTS.filter((c) => c.ticketId === ticketId);
+}
+
+export async function getTicketDetail(id: string): Promise<{
+  ticket: TicketSummary | null;
+  comments: TicketComment[];
+  isDemoData: boolean;
+}> {
+  try {
+    const [ticketRes, commentsRes] = await Promise.all([
+      fetch(`${API_BASE_URL}/tickets/${id}`, { credentials: "include" }),
+      fetch(`${API_BASE_URL}/tickets/${id}/comments`, {
+        credentials: "include",
+      }),
+    ]);
+
+    if (ticketRes.ok) {
+      const ticketPayload = (await ticketRes.json()) as
+        | TicketSummary
+        | { ticket: TicketSummary };
+      const ticket =
+        "ticket" in ticketPayload ? ticketPayload.ticket : ticketPayload;
+
+      let comments: TicketComment[] = [];
+      if (commentsRes.ok) {
+        const commentsPayload = (await commentsRes.json()) as
+          | TicketComment[]
+          | { comments: TicketComment[] };
+        comments = Array.isArray(commentsPayload)
+          ? commentsPayload
+          : commentsPayload.comments;
+      }
+
+      return { ticket, comments, isDemoData: false };
+    }
+
+    if (ticketRes.status === 404 || ticketRes.status === 403) {
+      return { ticket: null, comments: [], isDemoData: false };
+    }
+  } catch {
+    // Backend not running yet; fall back to local preview dataset.
+  }
+
+  return {
+    ticket: getSampleTicketById(id),
+    comments: getSampleTicketComments(id),
+    isDemoData: true,
+  };
+}
+
+export async function addTicketComment(
+  ticketId: string,
+  input: CommentFormInput,
+  role: "employee" | "support"
+): Promise<{ comment: TicketComment; isDemoData: boolean }> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/tickets/${ticketId}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(input),
+    });
+
+    const data = (await response.json().catch(() => null)) as
+      | (TicketComment & { comment?: TicketComment; message?: string })
+      | null;
+
+    if (!response.ok) {
+      throw new ApiError(
+        data?.message || "Failed to post comment.",
+        response.status
+      );
+    }
+
+    const comment = data?.comment ?? (data as TicketComment | null);
+    if (!comment?.id) {
+      throw new ApiError("Unexpected response from comment server.", 502);
+    }
+
+    return { comment, isDemoData: false };
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+
+    return {
+      comment: {
+        id: `cmt-${Date.now()}`,
+        ticketId,
+        author:
+          role === "support"
+            ? { id: "sup-1", name: "Deanna Jones", role: "support" }
+            : { id: "emp-1", name: "Brent Rodriguez", role: "employee" },
+        message: input.message,
+        createdAt: new Date().toISOString(),
       },
       isDemoData: true,
     };
