@@ -5,8 +5,7 @@ import type {
 } from "@/types/ticket";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ??
-  "http://localhost:5000/api";
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "/api";
 
 export const SAMPLE_ASSIGNEES: UserSummary[] = [
   {
