@@ -8,6 +8,7 @@ import { AlertCircle, Headset, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 
 export function LoginForm() {
   const router = useRouter();
+  const { setUser } = useAuth();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -45,8 +47,9 @@ export function LoginForm() {
 
     try {
       const { user } = await loginUser(values);
+      setUser(user);
       toast.success(`Welcome back, ${user.name}`);
-      router.push(user.role === "support" ? "/support" : "/dashboard");
+      router.replace(user.role === "support" ? "/support" : "/dashboard");
     } catch (error) {
       const message =
         error instanceof ApiError

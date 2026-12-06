@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Headset, LayoutGrid, Ticket, Users } from "lucide-react";
 
+import { GuestGuard } from "@/components/auth/guest-guard";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({
@@ -116,7 +117,9 @@ export default function AuthLayout({
         </header>
 
         <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-          <div className="w-full max-w-[440px]">{children}</div>
+          <div className="w-full max-w-[440px]">
+            <GuestGuard>{children}</GuestGuard>
+          </div>
         </main>
       </div>
     </div>

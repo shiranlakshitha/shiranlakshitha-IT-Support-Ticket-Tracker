@@ -44,7 +44,7 @@ async function postAuth<TPayload>(
     });
   } catch {
     throw new ApiError(
-      "Unable to reach the authentication server. Start the Express backend or check NEXT_PUBLIC_API_URL.",
+      "Unable to reach the authentication server. Check that Next.js and MongoDB are running.",
       503
     );
   }
@@ -80,43 +80,33 @@ export function registerUser(
   return postAuth("/auth/register", input);
 }
 
-export function getSampleCurrentUser(): AuthUser {
-  return {
-    id: "emp-1",
-    name: "Brent Rodriguez",
-    email: "brent.rodriguez@company.com",
-    role: "employee",
-    createdAt: "2026-09-14T09:00:00Z",
-    updatedAt: "2026-12-03T08:15:00Z",
-  };
-}
-
-export async function getCurrentUser(): Promise<{
-  user: AuthUser;
-  isDemoData: boolean;
-}> {
+export async function fetchSessionUser(): Promise<AuthUser | null> {
   try {
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
       credentials: "include",
+      cache: "no-store",
     });
 
-    if (response.ok) {
-      const payload = (await response.json()) as
-        | AuthUser
-        | { user: AuthUser };
-      const user = "user" in payload ? payload.user : payload;
-      if (user?.id) {
-        return { user, isDemoData: false };
-      }
+    if (!response.ok) {
+      return null;
     }
-  } catch {
-    // Backend not running yet; fall back to local preview user.
-  }
 
-  return {
-    user: getSampleCurrentUser(),
-    isDemoData: true,
-  };
+    const payload = (await response.json().catch(() => null)) as
+      | AuthUser
+      | { user?: AuthUser }
+      | null;
+
+    if (!payload) return null;
+    const user: AuthUser | null =
+      "user" in payload
+        ? (payload.user ?? null)
+        : "id" in payload
+          ? payload
+          : null;
+    return user?.id ? user : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function logoutUser(): Promise<void> {
@@ -126,6 +116,6 @@ export async function logoutUser(): Promise<void> {
       credentials: "include",
     });
   } catch {
-    // Ignore network error when Express backend is offline.
+    // Ignore network error during sign-out cleanup.
   }
 }

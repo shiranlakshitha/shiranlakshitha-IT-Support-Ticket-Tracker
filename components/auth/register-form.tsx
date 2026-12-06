@@ -8,6 +8,7 @@ import { AlertCircle, Loader2, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 
 export function RegisterForm() {
   const router = useRouter();
+  const { setUser } = useAuth();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -47,13 +49,14 @@ export function RegisterForm() {
     setServerError(null);
 
     try {
-      await registerUser({
+      const { user } = await registerUser({
         name: values.name,
         email: values.email,
         password: values.password,
       });
-      toast.success("Account created. Please sign in to continue.");
-      router.push("/login");
+      setUser(user);
+      toast.success(`Welcome, ${user.name}! Your employee account is ready.`);
+      router.replace("/dashboard");
     } catch (error) {
       const message =
         error instanceof ApiError

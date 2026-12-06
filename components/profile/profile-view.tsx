@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   Headset,
@@ -16,16 +15,10 @@ import {
   User,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { toast } from "sonner";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  getCurrentUser,
-  getSampleCurrentUser,
-  logoutUser,
-  type AuthUser,
-} from "@/lib/api/auth";
 import { cn } from "@/lib/utils";
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
@@ -47,36 +40,22 @@ function getInitials(name: string): string {
 const subscribeNoop = () => () => {};
 
 export function ProfileView() {
-  const router = useRouter();
+  const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     subscribeNoop,
     () => true,
     () => false
   );
-  const [user, setUser] = React.useState<AuthUser>(() =>
-    getSampleCurrentUser()
-  );
-  const [isDemoData, setIsDemoData] = React.useState(true);
   const [signingOut, setSigningOut] = React.useState(false);
 
-  React.useEffect(() => {
-    let active = true;
-    getCurrentUser().then((result) => {
-      if (!active) return;
-      setUser(result.user);
-      setIsDemoData(result.isDemoData);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (!user) {
+    return null;
+  }
 
   async function handleSignOut() {
     setSigningOut(true);
-    await logoutUser();
-    toast.success("Signed out");
-    router.push("/login");
+    await logout();
   }
 
   const isSupport = user.role === "support";
@@ -99,17 +78,6 @@ export function ProfileView() {
 
   return (
     <div className="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
-      {isDemoData && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-          <span>
-            Showing sample user profile while the Express API is offline.
-          </span>
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-secondary-foreground">
-            Preview
-          </span>
-        </div>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         {/* Primary Profile Card */}
         <Card className="flex flex-col gap-0 rounded-2xl border border-border bg-card py-0 shadow-none ring-0">

@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowLeftRight,
   ChevronsLeft,
   ChevronsRight,
   Headset,
   LayoutGrid,
+  Loader2,
   LogOut,
   Menu,
   Search,
@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "@/components/auth/auth-provider";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,13 +33,11 @@ interface NavItem {
 const SUPPORT_NAV: NavItem[] = [
   { label: "Dashboard", href: "/support", icon: LayoutGrid, matchExact: true },
   { label: "Tickets", href: "/support/tickets", icon: Ticket },
-  { label: "Employee View", href: "/dashboard", icon: ArrowLeftRight },
 ];
 
 const EMPLOYEE_NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutGrid, matchExact: true },
   { label: "My Tickets", href: "/tickets", icon: Ticket },
-  { label: "Support View", href: "/support", icon: ArrowLeftRight },
 ];
 
 function getPageTitle(pathname: string): string {
@@ -53,12 +52,40 @@ function getPageTitle(pathname: string): string {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isLoading, logout } = useAuth();
+
   const [expanded, setExpanded] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [signingOut, setSigningOut] = React.useState(false);
 
-  const isSupport = pathname.startsWith("/support");
+  const isSupportRoute = pathname.startsWith("/support");
+
+  React.useEffect(() => {
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (user.role !== "support" && isSupportRoute) {
+      router.replace("/dashboard");
+    }
+  }, [isLoading, user, isSupportRoute, router]);
+
+  if (isLoading || !user || (user.role !== "support" && isSupportRoute)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-medium text-muted-foreground">
+          <Loader2 className="size-4 animate-spin text-primary" />
+          <span>Checking session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const isSupport = user.role === "support";
   const navItems = isSupport ? SUPPORT_NAV : EMPLOYEE_NAV;
   const pageTitle = getPageTitle(pathname);
 
@@ -66,6 +93,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (item.matchExact) return pathname === item.href;
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
+
+  async function handleSignOut(onNavigate?: () => void) {
+    setSigningOut(true);
+    onNavigate?.();
+    await logout();
+  }
 
   const renderNavLinks = (showLabels: boolean, onNavigate?: () => void) => (
     <nav
@@ -132,12 +165,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {showLabels && <span className="truncate">Profile</span>}
         </Link>
 
-        <Link
-          href="/login"
-          onClick={onNavigate}
+        <button
+          type="button"
+          disabled={signingOut}
+          onClick={() => void handleSignOut(onNavigate)}
           title={!showLabels ? "Sign Out" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-xl transition-colors",
+            "flex cursor-pointer items-center gap-3 rounded-xl transition-colors disabled:opacity-60",
             showLabels
               ? "w-full px-2.5 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white"
               : "justify-center"
@@ -146,8 +180,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white/85 hover:bg-white/15">
             <LogOut className="size-[18px]" />
           </span>
-          {showLabels && <span className="truncate">Sign Out</span>}
-        </Link>
+          {showLabels && (
+            <span className="truncate">
+              {signingOut ? "Signing out..." : "Sign Out"}
+            </span>
+          )}
+        </button>
       </div>
     </nav>
   );
@@ -220,6 +258,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 />
               </div>
             )}
+
+            <span className="hidden md:inline-block text-xs font-medium text-muted-foreground">
+              {user.name}
+            </span>
 
             <Button
               type="button"
