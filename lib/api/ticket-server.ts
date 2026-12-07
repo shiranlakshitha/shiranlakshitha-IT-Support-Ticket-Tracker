@@ -8,9 +8,13 @@ import { Ticket } from "@/models/Ticket";
 import type { UserDoc } from "@/models/User";
 
 export const TICKET_CATEGORY_TYPE_CODE = "TICKET_CATEGORY";
+export const TICKET_PRIORITY_TYPE_CODE = "TICKET_PRIORITY";
+export const TICKET_STATUS_TYPE_CODE = "TICKET_STATUS";
 
 export const TICKET_POPULATE = [
   { path: "category", select: "code label" },
+  { path: "priority", select: "code label" },
+  { path: "status", select: "code label" },
   { path: "createdBy", select: "name email role" },
   { path: "assignedTo", select: "name email role employeeCode" },
 ];
@@ -91,9 +95,9 @@ export async function requireSupportTicket(ticketId: string) {
   return { ticket };
 }
 
-export async function resolveCategoryTag(input: string) {
+export async function resolveTagByType(typeCode: string, input: string) {
   const tagType = await MultipurposeTagType.findOne({
-    code: TICKET_CATEGORY_TYPE_CODE,
+    code: typeCode.toUpperCase(),
     isActive: true,
   });
   if (!tagType) return null;
@@ -121,6 +125,50 @@ export async function resolveCategoryTag(input: string) {
       { label: { $regex: `^${escaped}$`, $options: "i" } },
     ],
   });
+}
+
+export async function resolveDefaultTagByType(
+  typeCode: string,
+  fallbackCode?: string
+) {
+  const tagType = await MultipurposeTagType.findOne({
+    code: typeCode.toUpperCase(),
+    isActive: true,
+  });
+  if (!tagType) return null;
+
+  const defaultTag = await MultipurposeTag.findOne({
+    tagType: tagType._id,
+    isActive: true,
+    isDefault: true,
+  });
+  if (defaultTag) return defaultTag;
+
+  if (fallbackCode) {
+    const fallback = await MultipurposeTag.findOne({
+      tagType: tagType._id,
+      isActive: true,
+      code: fallbackCode.toLowerCase(),
+    });
+    if (fallback) return fallback;
+  }
+
+  return MultipurposeTag.findOne({
+    tagType: tagType._id,
+    isActive: true,
+  }).sort({ sortOrder: 1, label: 1 });
+}
+
+export function resolveCategoryTag(input: string) {
+  return resolveTagByType(TICKET_CATEGORY_TYPE_CODE, input);
+}
+
+export function resolvePriorityTag(input: string) {
+  return resolveTagByType(TICKET_PRIORITY_TYPE_CODE, input);
+}
+
+export function resolveStatusTag(input: string) {
+  return resolveTagByType(TICKET_STATUS_TYPE_CODE, input);
 }
 
 export async function getNextTicketNumber(): Promise<string> {

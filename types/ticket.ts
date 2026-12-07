@@ -1,5 +1,5 @@
-export type TicketStatus = "open" | "in_progress" | "resolved";
-export type TicketPriority = "low" | "medium" | "high";
+export type TicketStatus = "open" | "in_progress" | "resolved" | (string & {});
+export type TicketPriority = "low" | "medium" | "high" | (string & {});
 export type TicketCategory = string;
 
 export interface UserSummary {

@@ -9,6 +9,10 @@ import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  useTicketPriorities,
+  useTicketStatuses,
+} from "@/hooks/use-ticket-categories";
 import { ApiError } from "@/lib/api/auth";
 import { updateSupportTicketTriage } from "@/lib/api/tickets";
 import type {
@@ -40,6 +44,8 @@ export function SupportTriageModal({
   onUpdated,
 }: SupportTriageModalProps) {
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const priorities = useTicketPriorities();
+  const statuses = useTicketStatuses();
 
   const formValues: SupportTriageFormValues = {
     assignedToId: ticket?.assignedTo?.id ?? "",
@@ -154,9 +160,11 @@ export function SupportTriageModal({
                   className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   {...register("status")}
                 >
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
+                  {statuses.map((status) => (
+                    <option key={status.code} value={status.code}>
+                      {status.label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -172,9 +180,11 @@ export function SupportTriageModal({
                   className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                   {...register("priority")}
                 >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
+                  {priorities.map((priority) => (
+                    <option key={priority.code} value={priority.code}>
+                      {priority.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>

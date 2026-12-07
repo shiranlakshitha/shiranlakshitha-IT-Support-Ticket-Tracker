@@ -5,12 +5,13 @@ import { handleApiError, serializeTicket } from "@/lib/api/serializers";
 import {
   findPopulatedTicketById,
   requireSupportTicket,
+  resolveStatusTag,
 } from "@/lib/api/ticket-server";
 import { requireSupport } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
 
 const statusSchema = z.object({
-  status: z.enum(["open", "in_progress", "resolved"]),
+  status: z.string().trim().min(1),
 });
 
 export async function PATCH(
@@ -32,12 +33,21 @@ export async function PATCH(
 
     await connectDB();
     const { id } = await params;
-    const found = await requireSupportTicket(id);
+    const [found, statusTag] = await Promise.all([
+      requireSupportTicket(id),
+      resolveStatusTag(parsed.data.status),
+    ]);
     if (found.errorResponse) return found.errorResponse;
+    if (!statusTag) {
+      return NextResponse.json(
+        { message: "Invalid ticket status." },
+        { status: 400 }
+      );
+    }
 
-    found.ticket.status = parsed.data.status;
+    found.ticket.status = statusTag._id;
     found.ticket.resolvedAt =
-      parsed.data.status === "resolved" ? new Date() : null;
+      statusTag.code === "resolved" ? new Date() : null;
     await found.ticket.save();
 
     const refreshed = await findPopulatedTicketById(id);

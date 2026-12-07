@@ -5,6 +5,9 @@ import {
   findPopulatedTicketById,
   getNextTicketNumber,
   resolveCategoryTag,
+  resolveDefaultTagByType,
+  resolvePriorityTag,
+  TICKET_STATUS_TYPE_CODE,
 } from "@/lib/api/ticket-server";
 import { requireAuth } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
@@ -27,10 +30,30 @@ export async function POST(request: Request) {
 
     await connectDB();
 
-    const categoryTag = await resolveCategoryTag(parsed.data.category);
+    const [categoryTag, priorityTag, statusTag] = await Promise.all([
+      resolveCategoryTag(parsed.data.category),
+      resolvePriorityTag(parsed.data.priority),
+      resolveDefaultTagByType(TICKET_STATUS_TYPE_CODE, "open"),
+    ]);
+
     if (!categoryTag) {
       return NextResponse.json(
         { message: "Invalid ticket category." },
+        { status: 400 }
+      );
+    }
+    if (!priorityTag) {
+      return NextResponse.json(
+        { message: "Invalid ticket priority." },
+        { status: 400 }
+      );
+    }
+    if (!statusTag) {
+      return NextResponse.json(
+        {
+          message:
+            "Default ticket status (TICKET_STATUS) is not configured in settings.",
+        },
         { status: 400 }
       );
     }
@@ -41,8 +64,8 @@ export async function POST(request: Request) {
       title: parsed.data.title,
       description: parsed.data.description,
       category: categoryTag._id,
-      priority: parsed.data.priority,
-      status: "open",
+      priority: priorityTag._id,
+      status: statusTag._id,
       createdBy: auth.user._id,
       assignedTo: null,
     });

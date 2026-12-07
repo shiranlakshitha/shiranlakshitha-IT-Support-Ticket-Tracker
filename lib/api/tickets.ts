@@ -47,6 +47,23 @@ function buildTicketQueryString(filters: TicketFilters): string {
   return params.toString();
 }
 
+export interface TagOption {
+  code: string;
+  label: string;
+}
+
+const DEFAULT_PRIORITY_OPTIONS: TagOption[] = [
+  { code: "low", label: "Low" },
+  { code: "medium", label: "Medium" },
+  { code: "high", label: "High" },
+];
+
+const DEFAULT_STATUS_OPTIONS: TagOption[] = [
+  { code: "open", label: "Open" },
+  { code: "in_progress", label: "In Progress" },
+  { code: "resolved", label: "Resolved" },
+];
+
 export async function getTicketCategories(): Promise<string[]> {
   try {
     const data = await requestApiJson<{
@@ -57,6 +74,36 @@ export async function getTicketCategories(): Promise<string[]> {
     return labels.length > 0 ? labels : TICKET_CATEGORIES;
   } catch {
     return TICKET_CATEGORIES;
+  }
+}
+
+export async function getTicketPriorities(): Promise<TagOption[]> {
+  try {
+    const data = await requestApiJson<{
+      tags: Array<{ id: string; code: string; label: string }>;
+    }>("/tags?type=TICKET_PRIORITY");
+
+    const options = data.tags
+      .filter((tag) => tag.code && tag.label)
+      .map((tag) => ({ code: tag.code, label: tag.label }));
+    return options.length > 0 ? options : DEFAULT_PRIORITY_OPTIONS;
+  } catch {
+    return DEFAULT_PRIORITY_OPTIONS;
+  }
+}
+
+export async function getTicketStatuses(): Promise<TagOption[]> {
+  try {
+    const data = await requestApiJson<{
+      tags: Array<{ id: string; code: string; label: string }>;
+    }>("/tags?type=TICKET_STATUS");
+
+    const options = data.tags
+      .filter((tag) => tag.code && tag.label)
+      .map((tag) => ({ code: tag.code, label: tag.label }));
+    return options.length > 0 ? options : DEFAULT_STATUS_OPTIONS;
+  } catch {
+    return DEFAULT_STATUS_OPTIONS;
   }
 }
 

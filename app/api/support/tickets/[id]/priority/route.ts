@@ -5,12 +5,13 @@ import { handleApiError, serializeTicket } from "@/lib/api/serializers";
 import {
   findPopulatedTicketById,
   requireSupportTicket,
+  resolvePriorityTag,
 } from "@/lib/api/ticket-server";
 import { requireSupport } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
 
 const prioritySchema = z.object({
-  priority: z.enum(["low", "medium", "high"]),
+  priority: z.string().trim().min(1),
 });
 
 export async function PATCH(
@@ -32,10 +33,19 @@ export async function PATCH(
 
     await connectDB();
     const { id } = await params;
-    const found = await requireSupportTicket(id);
+    const [found, priorityTag] = await Promise.all([
+      requireSupportTicket(id),
+      resolvePriorityTag(parsed.data.priority),
+    ]);
     if (found.errorResponse) return found.errorResponse;
+    if (!priorityTag) {
+      return NextResponse.json(
+        { message: "Invalid ticket priority." },
+        { status: 400 }
+      );
+    }
 
-    found.ticket.priority = parsed.data.priority;
+    found.ticket.priority = priorityTag._id;
     await found.ticket.save();
 
     const refreshed = await findPopulatedTicketById(id);

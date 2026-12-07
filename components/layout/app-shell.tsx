@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Search,
+  Settings,
   Ticket,
   User,
   X,
@@ -33,6 +34,7 @@ interface NavItem {
 const SUPPORT_NAV: NavItem[] = [
   { label: "Dashboard", href: "/support", icon: LayoutGrid, matchExact: true },
   { label: "Tickets", href: "/support/tickets", icon: Ticket },
+  { label: "Settings", href: "/support/settings", icon: Settings },
 ];
 
 const EMPLOYEE_NAV: NavItem[] = [
@@ -44,6 +46,7 @@ function getPageTitle(pathname: string): string {
   if (pathname === "/support" || pathname === "/dashboard") return "Dashboard";
   if (pathname === "/support/tickets") return "Tickets";
   if (pathname.startsWith("/support/tickets/")) return "Ticket Details";
+  if (pathname.startsWith("/support/settings")) return "Settings";
   if (pathname === "/tickets") return "My Tickets";
   if (pathname.startsWith("/tickets/")) return "Ticket Details";
   if (pathname.startsWith("/profile")) return "Profile";

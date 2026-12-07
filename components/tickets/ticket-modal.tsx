@@ -11,7 +11,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useTicketCategories } from "@/hooks/use-ticket-categories";
+import {
+  useTicketCategories,
+  useTicketPriorities,
+} from "@/hooks/use-ticket-categories";
 import { ApiError } from "@/lib/api/auth";
 import { createTicket, updateTicket } from "@/lib/api/tickets";
 import {
@@ -42,6 +45,7 @@ export function TicketModal({
 }: TicketModalProps) {
   const isEditing = Boolean(ticket);
   const categories = useTicketCategories();
+  const priorities = useTicketPriorities();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -185,9 +189,11 @@ export function TicketModal({
                   aria-invalid={Boolean(errors.priority)}
                   {...register("priority")}
                 >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
+                  {priorities.map((priority) => (
+                    <option key={priority.code} value={priority.code}>
+                      {priority.label}
+                    </option>
+                  ))}
                 </select>
                 {errors.priority && (
                   <p className="text-xs font-medium text-destructive">

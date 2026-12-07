@@ -5,6 +5,7 @@ import {
   findPopulatedTicketById,
   requireAuthorizedTicket,
   resolveCategoryTag,
+  resolvePriorityTag,
 } from "@/lib/api/ticket-server";
 import { requireAuth } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
@@ -53,10 +54,19 @@ export async function PATCH(
     const access = await requireAuthorizedTicket(id, auth.user);
     if (access.errorResponse) return access.errorResponse;
 
-    const categoryTag = await resolveCategoryTag(parsed.data.category);
+    const [categoryTag, priorityTag] = await Promise.all([
+      resolveCategoryTag(parsed.data.category),
+      resolvePriorityTag(parsed.data.priority),
+    ]);
     if (!categoryTag) {
       return NextResponse.json(
         { message: "Invalid ticket category." },
+        { status: 400 }
+      );
+    }
+    if (!priorityTag) {
+      return NextResponse.json(
+        { message: "Invalid ticket priority." },
         { status: 400 }
       );
     }
@@ -64,7 +74,7 @@ export async function PATCH(
     access.ticket.title = parsed.data.title;
     access.ticket.description = parsed.data.description;
     access.ticket.category = categoryTag._id;
-    access.ticket.priority = parsed.data.priority;
+    access.ticket.priority = priorityTag._id;
     await access.ticket.save();
 
     const refreshed = await findPopulatedTicketById(id);

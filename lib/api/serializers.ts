@@ -2,10 +2,16 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
 import type { AuthUser } from "@/lib/api/auth";
-import { resolveCategoryTag } from "@/lib/api/ticket-server";
+import {
+  resolveCategoryTag,
+  resolvePriorityTag,
+  resolveStatusTag,
+} from "@/lib/api/ticket-server";
 import type {
   TicketCategory,
   TicketComment,
+  TicketPriority,
+  TicketStatus,
   TicketSummary,
   UserSummary,
 } from "@/types/ticket";
@@ -32,8 +38,8 @@ interface PopulatedTicket {
   title: string;
   description: string;
   category: PopulatedTag | mongoose.Types.ObjectId;
-  priority: "low" | "medium" | "high";
-  status: "open" | "in_progress" | "resolved";
+  priority: PopulatedTag | mongoose.Types.ObjectId | string;
+  status: PopulatedTag | mongoose.Types.ObjectId | string;
   createdBy: PopulatedUser;
   assignedTo: PopulatedUser | null;
   createdAt: Date;
@@ -75,14 +81,32 @@ export function serializeTicket(ticket: PopulatedTicket): TicketSummary {
       ? (ticket.category.label as TicketCategory)
       : "Other";
 
+  const priorityCode: TicketPriority =
+    ticket.priority &&
+    typeof ticket.priority === "object" &&
+    "code" in ticket.priority
+      ? (ticket.priority.code as TicketPriority)
+      : typeof ticket.priority === "string"
+        ? (ticket.priority as TicketPriority)
+        : "medium";
+
+  const statusCode: TicketStatus =
+    ticket.status &&
+    typeof ticket.status === "object" &&
+    "code" in ticket.status
+      ? (ticket.status.code as TicketStatus)
+      : typeof ticket.status === "string"
+        ? (ticket.status as TicketStatus)
+        : "open";
+
   return {
     id: ticket._id.toString(),
     ticketNumber: ticket.ticketNumber,
     title: ticket.title,
     description: ticket.description,
     category: categoryLabel,
-    priority: ticket.priority,
-    status: ticket.status,
+    priority: priorityCode,
+    status: statusCode,
     createdBy: {
       id: ticket.createdBy._id.toString(),
       name: ticket.createdBy.name,
@@ -133,13 +157,15 @@ export async function buildTicketMongoFilter(
   const filter: Record<string, unknown> = { ...baseFilter };
 
   const status = searchParams.get("status");
-  if (status && ["open", "in_progress", "resolved"].includes(status)) {
-    filter.status = status;
+  if (status && status !== "all") {
+    const tag = await resolveStatusTag(status);
+    filter.status = tag ? tag._id : new mongoose.Types.ObjectId();
   }
 
   const priority = searchParams.get("priority");
-  if (priority && ["low", "medium", "high"].includes(priority)) {
-    filter.priority = priority;
+  if (priority && priority !== "all") {
+    const tag = await resolvePriorityTag(priority);
+    filter.priority = tag ? tag._id : new mongoose.Types.ObjectId();
   }
 
   const category = searchParams.get("category");

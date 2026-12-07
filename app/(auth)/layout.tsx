@@ -1,8 +1,23 @@
 import Link from "next/link";
-import { Headset, LayoutGrid, Ticket, Users } from "lucide-react";
+import {
+  BarChart3,
+  Headset,
+  ListChecks,
+  MessageSquareText,
+  Ticket,
+  UserCheck,
+} from "lucide-react";
 
 import { GuestGuard } from "@/components/auth/guest-guard";
 import { ThemeToggle } from "@/components/theme-toggle";
+
+const AUTH_FEATURES = [
+  { label: "Ticket Submission & Tracking", icon: Ticket },
+  { label: "Priority & Status Triage", icon: ListChecks },
+  { label: "Support Team Assignment", icon: UserCheck },
+  { label: "Live Comment Threads", icon: MessageSquareText },
+  { label: "Dashboard & Resolution Insights", icon: BarChart3 },
+];
 
 export default function AuthLayout({
   children,
@@ -11,90 +26,62 @@ export default function AuthLayout({
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[440px_1fr] xl:grid-cols-[480px_1fr]">
-      {/* Left signature forest-teal brand panel matching reference rail */}
-      <aside className="hidden lg:flex flex-col justify-between bg-rail p-8 text-rail-foreground xl:p-10">
-        <div className="space-y-8">
-          <Link href="/login" className="inline-flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-rail-accent text-white shadow-xs">
-              <Headset className="size-5" />
-            </span>
-            <div className="leading-tight">
-              <div className="text-base font-semibold tracking-tight">
-                IT Support Desk
-              </div>
-              <div className="text-xs text-white/75">
-                Ticket Management Portal
-              </div>
-            </div>
-          </Link>
+      {/* Left signature forest-teal brand panel */}
+      <aside className="relative hidden overflow-hidden bg-rail p-8 text-rail-foreground lg:flex lg:flex-col lg:justify-between xl:p-10">
+        {/* Subtle decorative corner ring */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none -right-14 -bottom-14 absolute size-52 rounded-full border border-white/10"
+        />
 
-          <div className="space-y-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-white xl:text-[26px]">
-              Clear ticket triage from submission to resolution.
+        <div className="relative z-10 flex flex-1 flex-col justify-center space-y-9">
+          {/* Centered brand lockup + pill subtitle */}
+          <div className="flex flex-col items-center text-center space-y-3.5">
+            <Link href="/login" className="inline-flex items-center gap-3">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-rail-accent text-white shadow-sm">
+                <Headset className="size-6" />
+              </span>
+              <span className="text-2xl font-bold tracking-tight text-white">
+                IT Support Desk
+              </span>
+            </Link>
+
+            <span className="inline-flex items-center rounded-full border border-white/20 bg-white/8 px-4 py-1 text-[11px] font-medium uppercase tracking-[0.2em] text-white/85">
+              Ticket Management System
+            </span>
+          </div>
+
+          {/* Centered headline & description */}
+          <div className="space-y-3 text-center">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white">
+              Manage your tickets,
+              <br />
+              not email threads.
             </h1>
-            <p className="text-sm leading-relaxed text-white/80">
-              Submit technical requests, track live ticket progress, and
-              collaborate with IT support assignees in one clean workspace.
+            <p className="mx-auto max-w-[34ch] text-sm leading-relaxed text-white/78">
+              Submitting and resolving technical requests should be fast and
+              transparent—not lost in scattered chats and manual follow-ups.
             </p>
           </div>
 
-          {/* Mini card inspired by Tickets.png & Dashboard.jpg */}
-          <div className="rounded-2xl border border-white/10 bg-card p-5 text-card-foreground shadow-sm">
-            <div className="flex items-center justify-between gap-2 pb-4 border-b border-border">
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                  <Ticket className="size-4" />
+          {/* Feature list with circular icon badges */}
+          <ul className="mx-auto w-full max-w-[310px] space-y-3.5">
+            {AUTH_FEATURES.map(({ label, icon: Icon }) => (
+              <li key={label} className="flex items-center gap-3.5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/8 text-rail-accent">
+                  <Icon className="size-4 text-white" />
                 </span>
-                <span className="truncate text-sm font-semibold">
-                  Password Not Working
+                <span className="text-sm font-medium text-white/95">
+                  {label}
                 </span>
-              </div>
-              <span className="shrink-0 rounded-full bg-[var(--status-open-bg)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--status-open-fg)]">
-                Open
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-4 text-xs">
-              <div>
-                <div className="text-muted-foreground">Assignee</div>
-                <div className="mt-0.5 font-semibold text-foreground">
-                  Deanna Jones
-                </div>
-              </div>
-              <div>
-                <div className="text-muted-foreground">Ticket ID</div>
-                <div className="mt-0.5 font-semibold text-foreground">
-                  #1234
-                </div>
-              </div>
-              <div>
-                <div className="text-muted-foreground">Priority</div>
-                <div className="mt-0.5 font-semibold text-foreground">High</div>
-              </div>
-              <div>
-                <div className="text-muted-foreground">Category</div>
-                <div className="mt-0.5 font-semibold text-foreground">
-                  Account Access
-                </div>
-              </div>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Subtle icon strip echoing reference sidebar modules */}
-        <div className="flex items-center justify-between border-t border-white/15 pt-5 text-xs text-white/75">
-          <div className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-white/12">
-              <LayoutGrid className="size-3.5" />
-            </span>
-            <span className="flex size-7 items-center justify-center rounded-lg bg-white/12">
-              <Ticket className="size-3.5" />
-            </span>
-            <span className="flex size-7 items-center justify-center rounded-lg bg-white/12">
-              <Users className="size-3.5" />
-            </span>
-          </div>
-          <span>Employee &amp; Support Portal</span>
+        {/* Minimal footer */}
+        <div className="relative z-10 flex items-center justify-center pt-6 text-[11px] font-medium uppercase tracking-[0.18em] text-white/55">
+          Employee &amp; Support Portal
         </div>
       </aside>
 
