@@ -13,6 +13,7 @@ import {
   Ticket,
 } from "lucide-react";
 
+import { ApiErrorBanner } from "@/components/common/api-error-banner";
 import {
   TicketPriorityBadge,
   TicketStatusBadge,
@@ -22,11 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTicketCategories } from "@/hooks/use-ticket-categories";
+import { ApiError } from "@/lib/api/auth";
 import {
-  getSampleSupportAssignees,
-  getSampleSupportTickets,
+  getSupportAssignees,
   getSupportTickets,
-  TICKET_CATEGORIES,
   type TicketFilters,
 } from "@/lib/api/tickets";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ import type {
   TicketPriority,
   TicketStatus,
   TicketSummary,
+  UserSummary,
 } from "@/types/ticket";
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
@@ -47,6 +49,7 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
 const INITIAL_VISIBLE = 6;
 
 export function SupportTicketsView() {
+  const categories = useTicketCategories();
   const [search, setSearch] = React.useState("");
   const [status, setStatus] = React.useState<TicketStatus | "all">("all");
   const [priority, setPriority] = React.useState<TicketPriority | "all">("all");
@@ -56,12 +59,11 @@ export function SupportTicketsView() {
   const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid");
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE);
 
-  const [tickets, setTickets] = React.useState<TicketSummary[]>(() =>
-    getSampleSupportTickets()
-  );
-  const [assignees] = React.useState(() => getSampleSupportAssignees());
-  const [isDemoData, setIsDemoData] = React.useState(true);
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [tickets, setTickets] = React.useState<TicketSummary[]>([]);
+  const [assignees, setAssignees] = React.useState<UserSummary[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   const [triageOpen, setTriageOpen] = React.useState(false);
   const [activeTicket, setActiveTicket] = React.useState<TicketSummary | null>(
@@ -78,6 +80,20 @@ export function SupportTicketsView() {
 
   React.useEffect(() => {
     let active = true;
+    getSupportAssignees()
+      .then((staff) => {
+        if (active) setAssignees(staff);
+      })
+      .catch(() => {
+        // Assignees list remains empty if backend is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  React.useEffect(() => {
+    let active = true;
     const filters: TicketFilters = {
       search,
       status,
@@ -89,11 +105,19 @@ export function SupportTicketsView() {
     const timer = window.setTimeout(() => {
       setIsLoading(true);
       getSupportTickets(filters)
-        .then((result) => {
+        .then((loaded) => {
           if (!active) return;
-          setTickets(result.tickets);
-          setIsDemoData(result.isDemoData);
+          setTickets(loaded);
+          setError(null);
           setVisibleCount(INITIAL_VISIBLE);
+        })
+        .catch((err) => {
+          if (!active) return;
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "Failed to load support tickets."
+          );
         })
         .finally(() => {
           if (active) setIsLoading(false);
@@ -104,7 +128,7 @@ export function SupportTicketsView() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [search, status, priority, category, assignedTo]);
+  }, [search, status, priority, category, assignedTo, reloadKey]);
 
   function resetFilters() {
     setSearch("");
@@ -129,15 +153,11 @@ export function SupportTicketsView() {
 
   return (
     <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">
-      {isDemoData && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-          <span>
-            Showing sample support queue while the Express API is offline.
-          </span>
-          <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-secondary-foreground">
-            Preview
-          </span>
-        </div>
+      {error && (
+        <ApiErrorBanner
+          message={error}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
       )}
 
       {/* Top Toolbar matching Tickets.png */}
@@ -155,7 +175,7 @@ export function SupportTicketsView() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search title, #, or user..."
+              placeholder="Search title or ticket #..."
               aria-label="Search support tickets"
               className="h-10 rounded-full border-border bg-card pl-9 pr-4 text-xs dark:bg-card"
             />
@@ -211,7 +231,7 @@ export function SupportTicketsView() {
         </div>
       </div>
 
-      {/* Collapsible Filter Strip (includes Assigned Support Staff per Section 5.6) */}
+      {/* Collapsible Filter Strip */}
       {filtersOpen && (
         <Card className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-none ring-0">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end">
@@ -269,13 +289,11 @@ export function SupportTicketsView() {
               <select
                 id="support-filter-category"
                 value={category}
-                onChange={(e) =>
-                  setCategory(e.target.value as TicketCategory | "all")
-                }
+                onChange={(e) => setCategory(e.target.value)}
                 className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <option value="all">All Categories</option>
-                {TICKET_CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
@@ -360,7 +378,6 @@ export function SupportTicketsView() {
           )}
         </Card>
       ) : viewMode === "grid" ? (
-        /* 3-Column Card Grid matching Tickets.png */
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {displayedTickets.map((ticket) => (
             <div
@@ -430,7 +447,6 @@ export function SupportTicketsView() {
           ))}
         </div>
       ) : (
-        /* Desktop Table View */
         <Card className="overflow-hidden rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

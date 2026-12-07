@@ -7,14 +7,7 @@ export const ticketFormSchema = z.object({
     .min(1, "Ticket title is required")
     .min(4, "Title must be at least 4 characters")
     .max(120, "Title must be 120 characters or fewer"),
-  category: z.enum([
-    "Hardware",
-    "Software",
-    "Network",
-    "Account Access",
-    "Email",
-    "Other",
-  ]),
+  category: z.string().trim().min(1, "Category is required"),
   priority: z.enum(["low", "medium", "high"]),
   description: z
     .string()

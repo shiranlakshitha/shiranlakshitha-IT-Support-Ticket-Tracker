@@ -16,6 +16,7 @@ import {
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ApiErrorBanner } from "@/components/common/api-error-banner";
 import {
   TicketPriorityBadge,
   TicketStatusBadge,
@@ -27,9 +28,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError } from "@/lib/api/auth";
 import {
   addTicketComment,
-  getSampleSupportAssignees,
-  getSampleTicketById,
-  getSampleTicketComments,
+  getSupportAssignees,
   getTicketDetail,
   updateSupportTicketTriage,
 } from "@/lib/api/tickets";
@@ -43,6 +42,7 @@ import type {
   TicketPriority,
   TicketStatus,
   TicketSummary,
+  UserSummary,
 } from "@/types/ticket";
 
 const DATE_TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
@@ -71,17 +71,12 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
   const isSupport = mode === "support";
   const backHref = isSupport ? "/support/tickets" : "/tickets";
 
-  const [ticket, setTicket] = React.useState<TicketSummary | null>(() =>
-    getSampleTicketById(ticketId)
-  );
-  const [comments, setComments] = React.useState<TicketComment[]>(() =>
-    getSampleTicketComments(ticketId)
-  );
-  const [assignees] = React.useState(() => getSampleSupportAssignees());
-  const [isDemoData, setIsDemoData] = React.useState(true);
-  const [isLoading, setIsLoading] = React.useState(
-    () => getSampleTicketById(ticketId) === null
-  );
+  const [ticket, setTicket] = React.useState<TicketSummary | null>(null);
+  const [comments, setComments] = React.useState<TicketComment[]>([]);
+  const [assignees, setAssignees] = React.useState<UserSummary[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [triageOpen, setTriageOpen] = React.useState(false);
@@ -102,12 +97,30 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
 
   React.useEffect(() => {
     let active = true;
-    getTicketDetail(ticketId)
-      .then((result) => {
+
+    Promise.all([
+      getTicketDetail(ticketId),
+      isSupport ? getSupportAssignees().catch(() => []) : Promise.resolve([]),
+    ])
+      .then(([detail, staff]) => {
         if (!active) return;
-        setTicket(result.ticket);
-        setComments(result.comments);
-        setIsDemoData(result.isDemoData);
+        setTicket(detail.ticket);
+        setComments(detail.comments);
+        setAssignees(staff);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+          setTicket(null);
+          setError(null);
+        } else {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "Failed to load ticket details."
+          );
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -116,7 +129,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
     return () => {
       active = false;
     };
-  }, [ticketId]);
+  }, [ticketId, isSupport, reloadKey]);
 
   const sortedComments = React.useMemo(
     () =>
@@ -131,8 +144,8 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
     if (!ticket) return;
 
     try {
-      const result = await addTicketComment(ticket.id, values, mode);
-      setComments((prev) => [...prev, result.comment]);
+      const comment = await addTicketComment(ticket.id, values);
+      setComments((prev) => [...prev, comment]);
       reset({ message: "" });
       setComposerOpen(false);
       toast.success("Response added");
@@ -153,17 +166,13 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
     setUpdatingField(field);
 
     try {
-      const result = await updateSupportTicketTriage(
-        ticket,
-        {
-          assignedToId: ticket.assignedTo?.id ?? null,
-          status: field === "status" ? (value as TicketStatus) : ticket.status,
-          priority:
-            field === "priority" ? (value as TicketPriority) : ticket.priority,
-        },
-        assignees
-      );
-      setTicket(result.ticket);
+      const updated = await updateSupportTicketTriage(ticket, {
+        assignedToId: ticket.assignedTo?.id ?? null,
+        status: field === "status" ? (value as TicketStatus) : ticket.status,
+        priority:
+          field === "priority" ? (value as TicketPriority) : ticket.priority,
+      });
+      setTicket(updated);
       toast.success(
         field === "status" ? "Ticket status updated" : "Ticket priority updated"
       );
@@ -176,10 +185,33 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
     }
   }
 
-  if (isLoading && !ticket) {
+  if (isLoading) {
     return (
       <div className="p-4 sm:p-6">
         <div className="h-64 animate-pulse rounded-2xl border border-border bg-card" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-2xl p-4 sm:p-8">
+        <ApiErrorBanner
+          message={error}
+          onRetry={() => {
+            setIsLoading(true);
+            setReloadKey((k) => k + 1);
+          }}
+        />
+        <Button
+          render={<Link href={backHref} />}
+          nativeButton={false}
+          variant="outline"
+          className="h-10 rounded-full border-border px-5 text-xs font-medium shadow-none"
+        >
+          <ArrowLeft className="size-4" />
+          Back to Tickets
+        </Button>
       </div>
     );
   }
@@ -232,12 +264,6 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
             <ArrowLeft className="size-4" />
             <span>Back to Tickets</span>
           </Link>
-
-          {isDemoData && (
-            <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-              Preview
-            </span>
-          )}
         </div>
 
         {/* 2x3 Metadata Header matching Ticket Details.png */}
@@ -314,7 +340,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
           )}
         </Card>
 
-        {/* Status Banner + Centered Add Response CTA matching Ticket Details.png */}
+        {/* Status Banner + Centered Add Response CTA */}
         <div className="my-6 flex flex-col items-center gap-3 text-center">
           <div className="rounded-lg bg-muted px-4 py-2 text-xs font-medium text-muted-foreground">
             {statusBannerText}
@@ -390,7 +416,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
           </Card>
         )}
 
-        {/* Chronological Comments Thread matching Ticket Details.png */}
+        {/* Chronological Comments Thread */}
         <div className="space-y-4">
           {sortedComments.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border px-5 py-8 text-center text-xs text-muted-foreground">
@@ -446,7 +472,6 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
       {/* Right Control Panel matching Ticket Details.png */}
       <aside className="w-full border-t border-border bg-card p-6 lg:w-[310px] lg:shrink-0 lg:border-t-0 lg:border-l xl:w-[340px]">
         <div className="space-y-6">
-          {/* Assignee */}
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-foreground">Assignee</h2>
             <div className="flex items-center gap-2.5">
@@ -470,7 +495,6 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
             )}
           </div>
 
-          {/* Status */}
           <div className="space-y-2">
             <h2 className="text-sm font-semibold text-foreground">Status</h2>
             {isSupport ? (
@@ -497,7 +521,6 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
             )}
           </div>
 
-          {/* Priority */}
           <div className="space-y-2">
             <h2 className="text-sm font-semibold text-foreground">Priority</h2>
             {isSupport ? (

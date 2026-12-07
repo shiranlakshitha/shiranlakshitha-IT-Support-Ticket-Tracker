@@ -11,12 +11,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTicketCategories } from "@/hooks/use-ticket-categories";
 import { ApiError } from "@/lib/api/auth";
-import {
-  createTicket,
-  TICKET_CATEGORIES,
-  updateTicket,
-} from "@/lib/api/tickets";
+import { createTicket, updateTicket } from "@/lib/api/tickets";
 import {
   ticketFormSchema,
   type TicketFormInput,
@@ -44,6 +41,7 @@ export function TicketModal({
   onSuccess,
 }: TicketModalProps) {
   const isEditing = Boolean(ticket);
+  const categories = useTicketCategories();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -76,16 +74,16 @@ export function TicketModal({
     setServerError(null);
 
     try {
-      const result = ticket
-        ? await updateTicket(ticket, values)
+      const saved = ticket
+        ? await updateTicket(ticket.id, values)
         : await createTicket(values);
 
       toast.success(
         isEditing
-          ? `Updated ${result.ticket.ticketNumber}`
-          : `Created ${result.ticket.ticketNumber}`
+          ? `Updated ${saved.ticketNumber}`
+          : `Created ${saved.ticketNumber}`
       );
-      onSuccess(result.ticket, isEditing ? "edit" : "create");
+      onSuccess(saved, isEditing ? "edit" : "create");
       handleOpenChange(false);
     } catch (error) {
       const message =
@@ -161,7 +159,7 @@ export function TicketModal({
                   aria-invalid={Boolean(errors.category)}
                   {...register("category")}
                 >
-                  {TICKET_CATEGORIES.map((category) => (
+                  {categories.map((category) => (
                     <option key={category} value={category}>
                       {category}
                     </option>

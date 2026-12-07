@@ -70,17 +70,13 @@ export function SupportTriageModal({
     setServerError(null);
 
     try {
-      const result = await updateSupportTicketTriage(
-        ticket,
-        {
-          assignedToId: values.assignedToId || null,
-          status: values.status,
-          priority: values.priority,
-        },
-        assignees
-      );
-      toast.success(`Updated ${result.ticket.ticketNumber}`);
-      onUpdated(result.ticket);
+      const updated = await updateSupportTicketTriage(ticket, {
+        assignedToId: values.assignedToId || null,
+        status: values.status,
+        priority: values.priority,
+      });
+      toast.success(`Updated ${updated.ticketNumber}`);
+      onUpdated(updated);
       handleOpenChange(false);
     } catch (error) {
       const message =

@@ -3,16 +3,15 @@
 import * as React from "react";
 import { CheckCircle2, Ticket } from "lucide-react";
 
+import { ApiErrorBanner } from "@/components/common/api-error-banner";
 import { DashboardKpiCard } from "@/components/dashboard/dashboard-kpi-card";
 import { RecentTicketPanel } from "@/components/dashboard/recent-ticket-panel";
 import {
   TicketPriorityBadge,
   TicketStatusBadge,
 } from "@/components/dashboard/ticket-status-badge";
-import {
-  getEmployeeDashboardData,
-  getSampleEmployeeDashboardData,
-} from "@/lib/api/dashboard";
+import { ApiError } from "@/lib/api/auth";
+import { getEmployeeDashboardData } from "@/lib/api/dashboard";
 import { cn } from "@/lib/utils";
 import type { EmployeeDashboardData } from "@/types/ticket";
 
@@ -23,30 +22,47 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const EMPTY_DATA: EmployeeDashboardData = {
+  stats: { total: 0, open: 0, inProgress: 0, resolved: 0 },
+  priorityStats: { low: 0, medium: 0, high: 0 },
+  tickets: [],
+};
+
 export function EmployeeDashboardView() {
-  const [data, setData] = React.useState<EmployeeDashboardData>(() =>
-    getSampleEmployeeDashboardData()
-  );
-  const [isDemoData, setIsDemoData] = React.useState(true);
+  const [data, setData] = React.useState<EmployeeDashboardData>(EMPTY_DATA);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
   const [visibleTickets, setVisibleTickets] = React.useState(5);
   const [selectedTicketId, setSelectedTicketId] = React.useState<string | null>(
-    () => getSampleEmployeeDashboardData().tickets[0]?.id ?? null
+    null
   );
 
   React.useEffect(() => {
     let active = true;
-    getEmployeeDashboardData().then((result) => {
-      if (!active) return;
-      setData(result.data);
-      setIsDemoData(result.isDemoData);
-      if (result.data.tickets[0]) {
-        setSelectedTicketId((prev) => prev ?? result.data.tickets[0].id);
-      }
-    });
+    getEmployeeDashboardData()
+      .then((result) => {
+        if (!active) return;
+        setData(result);
+        setError(null);
+        setSelectedTicketId((prev) => prev ?? result.tickets[0]?.id ?? null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Failed to load employee dashboard."
+        );
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const displayedTickets = data.tickets.slice(0, visibleTickets);
   const selectedTicket =
@@ -54,22 +70,29 @@ export function EmployeeDashboardView() {
     data.tickets[0] ??
     null;
 
+  if (isLoading) {
+    return (
+      <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-2">
+        <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
+        <div className="h-96 animate-pulse rounded-2xl border border-border bg-card" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col xl:flex-row">
       <div className="flex-1 p-4 sm:p-6">
-        {isDemoData && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-muted-foreground">
-            <span>
-              Showing sample employee tickets while the Express API is offline.
-            </span>
-            <span className="rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-secondary-foreground">
-              Preview
-            </span>
-          </div>
+        {error && (
+          <ApiErrorBanner
+            message={error}
+            onRetry={() => {
+              setIsLoading(true);
+              setReloadKey((k) => k + 1);
+            }}
+          />
         )}
 
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Card 1: My Tickets */}
           <DashboardKpiCard
             icon={<Ticket className="size-6" />}
             kpiLabel="My Total Tickets"
@@ -135,7 +158,6 @@ export function EmployeeDashboardView() {
             )}
           </DashboardKpiCard>
 
-          {/* Card 2: Resolution & Priority Breakdown */}
           <DashboardKpiCard
             icon={<CheckCircle2 className="size-6" />}
             kpiLabel="Resolved Tickets"

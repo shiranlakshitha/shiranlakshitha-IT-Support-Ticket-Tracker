@@ -1,12 +1,6 @@
 export type TicketStatus = "open" | "in_progress" | "resolved";
 export type TicketPriority = "low" | "medium" | "high";
-export type TicketCategory =
-  | "Hardware"
-  | "Software"
-  | "Network"
-  | "Account Access"
-  | "Email"
-  | "Other";
+export type TicketCategory = string;
 
 export interface UserSummary {
   id: string;
