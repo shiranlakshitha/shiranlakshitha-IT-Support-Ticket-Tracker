@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
 import type { AuthUser } from "@/lib/api/auth";
-import { resolveCategoryTag } from "@/lib/db/seed-tags";
+import { resolveCategoryTag } from "@/lib/api/ticket-server";
 import type {
   TicketCategory,
   TicketComment,

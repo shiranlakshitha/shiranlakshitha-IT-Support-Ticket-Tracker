@@ -61,6 +61,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [signingOut, setSigningOut] = React.useState(false);
 
+  function handleQuickSearch(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    const targetBase =
+      user?.role === "support" ? "/support/tickets" : "/tickets";
+    router.push(
+      trimmed
+        ? `${targetBase}?search=${encodeURIComponent(trimmed)}`
+        : targetBase
+    );
+  }
+
   const isSupportRoute = pathname.startsWith("/support");
 
   React.useEffect(() => {
@@ -248,15 +260,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2.5">
             {searchOpen && (
-              <div className="hidden sm:flex items-center gap-1.5">
+              <form
+                onSubmit={handleQuickSearch}
+                className="hidden sm:flex items-center gap-1.5"
+              >
                 <Input
+                  autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search ticket # or title..."
                   className="h-9 w-56 rounded-full border-border bg-background px-4 text-xs"
                   aria-label="Search tickets"
                 />
-              </div>
+              </form>
             )}
 
             <span className="hidden md:inline-block text-xs font-medium text-muted-foreground">

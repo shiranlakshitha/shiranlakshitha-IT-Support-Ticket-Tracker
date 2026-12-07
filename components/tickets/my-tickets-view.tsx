@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Filter,
   LayoutGrid,
@@ -44,8 +45,14 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
 const INITIAL_VISIBLE = 6;
 
 export function MyTicketsView() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get("search") ?? "";
+  return <MyTicketsContent key={initialSearch} initialSearch={initialSearch} />;
+}
+
+function MyTicketsContent({ initialSearch }: { initialSearch: string }) {
   const categories = useTicketCategories();
-  const [search, setSearch] = React.useState("");
+  const [search, setSearch] = React.useState(initialSearch);
   const [status, setStatus] = React.useState<TicketStatus | "all">("all");
   const [priority, setPriority] = React.useState<TicketPriority | "all">("all");
   const [category, setCategory] = React.useState<TicketCategory | "all">("all");

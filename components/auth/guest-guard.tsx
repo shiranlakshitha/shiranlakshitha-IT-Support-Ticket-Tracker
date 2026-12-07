@@ -18,9 +18,14 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
 
   if (isLoading || user) {
     return (
-      <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-border bg-card p-8">
-        <Loader2 className="size-6 animate-spin text-primary" />
-      </div>
+      <>
+        <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-border bg-card p-8">
+          <Loader2 className="size-6 animate-spin text-primary" />
+        </div>
+        <div className="hidden" aria-hidden="true">
+          {children}
+        </div>
+      </>
     );
   }
 

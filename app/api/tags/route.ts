@@ -4,10 +4,7 @@ import { z } from "zod";
 import { handleApiError } from "@/lib/api/serializers";
 import { requireSupport } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
-import {
-  ensureTicketCategoriesSeeded,
-  TICKET_CATEGORY_TYPE_CODE,
-} from "@/lib/db/seed-tags";
+import { TICKET_CATEGORY_TYPE_CODE } from "@/lib/api/ticket-server";
 import { MultipurposeTag } from "@/models/MultipurposeTag";
 import { MultipurposeTagType } from "@/models/MultipurposeTagType";
 
@@ -21,7 +18,6 @@ const createTagSchema = z.object({
 export async function GET(request: NextRequest) {
   try {
     await connectDB();
-    await ensureTicketCategoriesSeeded();
 
     const typeCode = request.nextUrl.searchParams
       .get("type")
@@ -83,7 +79,6 @@ export async function POST(request: Request) {
     }
 
     await connectDB();
-    await ensureTicketCategoriesSeeded();
 
     const tagType = await MultipurposeTagType.findOne({
       code: parsed.data.typeCode.toUpperCase(),

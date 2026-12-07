@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Headset, Pencil, Ticket } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Headset, Ticket } from "lucide-react";
 
 import { ApiErrorBanner } from "@/components/common/api-error-banner";
 import { DashboardKpiCard } from "@/components/dashboard/dashboard-kpi-card";
@@ -207,13 +208,18 @@ export function SupportDashboardView() {
                   </div>
 
                   <Button
-                    type="button"
+                    render={
+                      <Link
+                        href={`/support/tickets?assignedTo=${assignee.id}`}
+                      />
+                    }
+                    nativeButton={false}
                     variant="outline"
                     size="icon"
-                    aria-label={`View ${assignee.name}`}
-                    className="size-9 shrink-0 cursor-pointer rounded-full border-border shadow-none"
+                    aria-label={`View tickets assigned to ${assignee.name}`}
+                    className="size-9 shrink-0 rounded-full border-border shadow-none"
                   >
-                    <Pencil className="size-3.5 text-foreground" />
+                    <ArrowUpRight className="size-3.5 text-foreground" />
                   </Button>
                 </div>
               ))

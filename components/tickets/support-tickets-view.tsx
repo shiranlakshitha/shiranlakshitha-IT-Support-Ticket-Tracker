@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Filter,
   Headset,
@@ -49,13 +50,34 @@ const SHORT_DATE = new Intl.DateTimeFormat("en-US", {
 const INITIAL_VISIBLE = 6;
 
 export function SupportTicketsView() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get("search") ?? "";
+  const initialAssignedTo = searchParams.get("assignedTo") ?? "all";
+  return (
+    <SupportTicketsContent
+      key={`${initialSearch}::${initialAssignedTo}`}
+      initialSearch={initialSearch}
+      initialAssignedTo={initialAssignedTo}
+    />
+  );
+}
+
+function SupportTicketsContent({
+  initialSearch,
+  initialAssignedTo,
+}: {
+  initialSearch: string;
+  initialAssignedTo: string;
+}) {
   const categories = useTicketCategories();
-  const [search, setSearch] = React.useState("");
+  const [search, setSearch] = React.useState(initialSearch);
   const [status, setStatus] = React.useState<TicketStatus | "all">("all");
   const [priority, setPriority] = React.useState<TicketPriority | "all">("all");
   const [category, setCategory] = React.useState<TicketCategory | "all">("all");
-  const [assignedTo, setAssignedTo] = React.useState<string>("all");
-  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const [assignedTo, setAssignedTo] = React.useState<string>(initialAssignedTo);
+  const [filtersOpen, setFiltersOpen] = React.useState(
+    initialAssignedTo !== "all"
+  );
   const [viewMode, setViewMode] = React.useState<"grid" | "table">("grid");
   const [visibleCount, setVisibleCount] = React.useState(INITIAL_VISIBLE);
 

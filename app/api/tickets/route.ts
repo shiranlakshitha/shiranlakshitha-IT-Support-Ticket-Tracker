@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 
 import { handleApiError, serializeTicket } from "@/lib/api/serializers";
-import { findPopulatedTicketById } from "@/lib/api/ticket-server";
+import {
+  findPopulatedTicketById,
+  getNextTicketNumber,
+  resolveCategoryTag,
+} from "@/lib/api/ticket-server";
 import { requireAuth } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
-import { getNextTicketNumber, resolveCategoryTag } from "@/lib/db/seed-tags";
 import { ticketFormSchema } from "@/lib/validations/ticket";
 import { Ticket } from "@/models/Ticket";
 

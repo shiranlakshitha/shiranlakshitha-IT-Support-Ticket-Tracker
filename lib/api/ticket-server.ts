@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
+import { Counter } from "@/models/Counter";
+import { MultipurposeTag } from "@/models/MultipurposeTag";
+import { MultipurposeTagType } from "@/models/MultipurposeTagType";
 import { Ticket } from "@/models/Ticket";
 import type { UserDoc } from "@/models/User";
+
+export const TICKET_CATEGORY_TYPE_CODE = "TICKET_CATEGORY";
 
 export const TICKET_POPULATE = [
   { path: "category", select: "code label" },
@@ -84,4 +89,46 @@ export async function requireSupportTicket(ticketId: string) {
   }
 
   return { ticket };
+}
+
+export async function resolveCategoryTag(input: string) {
+  const tagType = await MultipurposeTagType.findOne({
+    code: TICKET_CATEGORY_TYPE_CODE,
+    isActive: true,
+  });
+  if (!tagType) return null;
+
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  if (mongoose.isValidObjectId(trimmed)) {
+    const byId = await MultipurposeTag.findOne({
+      _id: trimmed,
+      tagType: tagType._id,
+      isActive: true,
+    });
+    if (byId) return byId;
+  }
+
+  const normalizedCode = trimmed.toLowerCase().replace(/\s+/g, "_");
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  return MultipurposeTag.findOne({
+    tagType: tagType._id,
+    isActive: true,
+    $or: [
+      { code: normalizedCode },
+      { label: { $regex: `^${escaped}$`, $options: "i" } },
+    ],
+  });
+}
+
+export async function getNextTicketNumber(): Promise<string> {
+  const counter = await Counter.findOneAndUpdate(
+    { _id: "ticketNumber" },
+    { $inc: { seq: 1 } },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+  const seq = counter?.seq ?? 1001;
+  return `TKT-${seq}`;
 }

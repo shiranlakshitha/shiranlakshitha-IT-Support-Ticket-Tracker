@@ -4,10 +4,10 @@ import { handleApiError, serializeTicket } from "@/lib/api/serializers";
 import {
   findPopulatedTicketById,
   requireAuthorizedTicket,
+  resolveCategoryTag,
 } from "@/lib/api/ticket-server";
 import { requireAuth } from "@/lib/auth/session";
 import { connectDB } from "@/lib/db/mongoose";
-import { resolveCategoryTag } from "@/lib/db/seed-tags";
 import { ticketFormSchema } from "@/lib/validations/ticket";
 
 export async function GET(
