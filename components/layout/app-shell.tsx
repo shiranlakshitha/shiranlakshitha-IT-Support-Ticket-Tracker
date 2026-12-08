@@ -53,6 +53,17 @@ function getPageTitle(pathname: string): string {
   return "Dashboard";
 }
 
+export function AppShellFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-medium text-muted-foreground">
+        <Loader2 className="size-4 animate-spin text-primary" />
+        <span>Checking session...</span>
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -90,14 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [isLoading, user, isSupportRoute, router]);
 
   if (isLoading || !user || (user.role !== "support" && isSupportRoute)) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
-        <div className="flex items-center gap-2.5 rounded-2xl border border-border bg-card px-5 py-3.5 text-sm font-medium text-muted-foreground">
-          <Loader2 className="size-4 animate-spin text-primary" />
-          <span>Checking session...</span>
-        </div>
-      </div>
-    );
+    return <AppShellFallback />;
   }
 
   const isSupport = user.role === "support";

@@ -1,9 +1,15 @@
-import { AppShell } from "@/components/layout/app-shell";
+import { Suspense } from "react";
+
+import { AppShell, AppShellFallback } from "@/components/layout/app-shell";
 
 export default function AppGroupLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AppShell>{children}</AppShell>;
+  return (
+    <Suspense fallback={<AppShellFallback />}>
+      <AppShell>{children}</AppShell>
+    </Suspense>
+  );
 }
