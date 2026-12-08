@@ -192,7 +192,7 @@ function SupportTicketsContent({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 sm:w-64 sm:flex-initial">
+          <div className="relative w-full sm:w-64 sm:flex-initial">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
@@ -431,27 +431,27 @@ function SupportTicketsContent({
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">User</div>
                     <div className="mt-0.5 truncate font-semibold text-foreground">
                       {ticket.createdBy.name}
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Submitted</div>
-                    <div className="mt-0.5 font-semibold text-foreground">
+                    <div className="mt-0.5 truncate font-semibold text-foreground">
                       {SHORT_DATE.format(new Date(ticket.createdAt))}
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Priority</div>
                     <div className="mt-1">
                       <TicketPriorityBadge priority={ticket.priority} />
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Ticket ID</div>
-                    <div className="mt-0.5 font-mono font-semibold text-foreground">
+                    <div className="mt-0.5 truncate font-mono font-semibold text-foreground">
                       {ticket.ticketNumber}
                     </div>
                   </div>

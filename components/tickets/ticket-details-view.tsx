@@ -255,7 +255,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col lg:flex-row">
       {/* Left Main Ticket Thread Column matching Ticket Details.png */}
-      <div className="flex-1 p-4 sm:p-6 lg:p-8">
+      <div className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Link
             href={backHref}
@@ -267,26 +267,26 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
         </div>
 
         {/* 2x3 Metadata Header matching Ticket Details.png */}
-        <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-          <div>
+        <div className="mb-6 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 sm:gap-x-6">
+          <div className="min-w-0">
             <div className="text-xs font-medium text-muted-foreground">
               User
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-foreground">
+            <div className="mt-0.5 truncate text-sm font-semibold text-foreground">
               {ticket.createdBy.name}
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-medium text-muted-foreground">
               Category
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-foreground">
+            <div className="mt-0.5 truncate text-sm font-semibold text-foreground">
               {ticket.category}
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-medium text-muted-foreground">
               Status
             </div>
@@ -295,16 +295,16 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
             </div>
           </div>
 
-          <div>
+          <div className="col-span-2 min-w-0 sm:col-span-1">
             <div className="text-xs font-medium text-muted-foreground">
               Subject
             </div>
-            <div className="mt-0.5 text-sm font-semibold text-foreground">
+            <div className="mt-0.5 break-words text-sm font-semibold text-foreground">
               {ticket.title}
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-medium text-muted-foreground">
               Submitted
             </div>
@@ -313,11 +313,11 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="text-xs font-medium text-muted-foreground">
               Ticket ID
             </div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-foreground">
+            <div className="mt-0.5 truncate font-mono text-sm font-semibold text-foreground">
               {ticket.ticketNumber}
             </div>
           </div>
@@ -328,7 +328,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
           <div className="text-xs font-medium text-muted-foreground">
             Ticket Issue
           </div>
-          <p className="text-sm leading-relaxed text-foreground">
+          <p className="break-words text-sm leading-relaxed text-foreground">
             {ticket.description}
           </p>
           {ticket.hasAttachment && (
@@ -382,7 +382,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
                 </p>
               )}
 
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -447,7 +447,7 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/95">
+                  <p className="mt-2.5 break-words text-sm leading-relaxed text-foreground/95">
                     {comment.message}
                   </p>
 
@@ -470,15 +470,15 @@ export function TicketDetailsView({ ticketId, mode }: TicketDetailsViewProps) {
       </div>
 
       {/* Right Control Panel matching Ticket Details.png */}
-      <aside className="w-full border-t border-border bg-card p-6 lg:w-[310px] lg:shrink-0 lg:border-t-0 lg:border-l xl:w-[340px]">
+      <aside className="w-full border-t border-border bg-card p-4 sm:p-6 lg:w-[310px] lg:shrink-0 lg:border-t-0 lg:border-l xl:w-[340px]">
         <div className="space-y-6">
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-foreground">Assignee</h2>
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
                 <Headset className="size-4" />
               </span>
-              <span className="text-sm font-semibold text-foreground">
+              <span className="min-w-0 truncate text-sm font-semibold text-foreground">
                 {ticket.assignedTo ? ticket.assignedTo.name : "Unassigned"}
               </span>
             </div>

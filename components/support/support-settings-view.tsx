@@ -341,7 +341,7 @@ export function SupportSettingsView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           Tag &amp; Category Settings
@@ -364,18 +364,18 @@ export function SupportSettingsView() {
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* Tag Types Column */}
-        <Card className="h-fit">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-            <div>
+        <Card className="h-fit min-w-0">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Layers className="size-4 text-primary" />
+                <Layers className="size-4 shrink-0 text-primary" />
                 Tag Types
               </CardTitle>
               <CardDescription>
                 Groupings for lookup tags
               </CardDescription>
             </div>
-            <Button size="sm" onClick={openCreateType}>
+            <Button size="sm" onClick={openCreateType} className="shrink-0">
               <Plus className="size-4" />
               New Type
             </Button>
@@ -518,7 +518,7 @@ export function SupportSettingsView() {
                           onClick={() => setSelectedTypeId(type.id)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="truncate text-sm font-semibold text-foreground">
                               {type.name}
                             </span>
@@ -591,14 +591,16 @@ export function SupportSettingsView() {
         </Card>
 
         {/* Tags Column */}
-        <Card className="h-fit">
-          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-            <div>
+        <Card className="h-fit min-w-0">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2 text-base">
-                <Tags className="size-4 text-primary" />
-                {selectedType ? `${selectedType.name} Tags` : "All Tags"}
+                <Tags className="size-4 shrink-0 text-primary" />
+                <span className="truncate">
+                  {selectedType ? `${selectedType.name} Tags` : "All Tags"}
+                </span>
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="truncate">
                 {selectedType
                   ? `Showing tags for ${selectedType.code}`
                   : "Showing tags across all tag types"}
@@ -608,6 +610,7 @@ export function SupportSettingsView() {
               size="sm"
               onClick={openCreateTag}
               disabled={tagTypes.length === 0}
+              className="shrink-0"
             >
               <Plus className="size-4" />
               New Tag

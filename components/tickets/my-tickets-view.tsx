@@ -157,7 +157,7 @@ function MyTicketsContent({ initialSearch }: { initialSearch: string }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 sm:w-64 sm:flex-initial">
+          <div className="relative w-full sm:w-64 sm:flex-initial">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
@@ -168,62 +168,64 @@ function MyTicketsContent({ initialSearch }: { initialSearch: string }) {
             />
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setFiltersOpen((prev) => !prev)}
-            className={cn(
-              "h-10 cursor-pointer rounded-full border-border bg-card px-4 text-xs font-medium shadow-none",
-              (filtersOpen || activeFilterCount > 0) &&
-                "border-primary text-accent-foreground"
-            )}
-          >
-            <span>Filter</span>
-            <Filter className="size-3.5" />
-            {activeFilterCount > 0 && (
-              <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                {activeFilterCount}
-              </span>
-            )}
-          </Button>
+          <div className="flex w-full items-center justify-between gap-2.5 sm:w-auto sm:justify-start">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className={cn(
+                "h-10 cursor-pointer rounded-full border-border bg-card px-4 text-xs font-medium shadow-none",
+                (filtersOpen || activeFilterCount > 0) &&
+                  "border-primary text-accent-foreground"
+              )}
+            >
+              <span>Filter</span>
+              <Filter className="size-3.5" />
+              {activeFilterCount > 0 && (
+                <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                  {activeFilterCount}
+                </span>
+              )}
+            </Button>
 
-          <div className="hidden sm:inline-flex items-center rounded-full border border-border bg-card p-1">
-            <button
+            <div className="hidden sm:inline-flex items-center rounded-full border border-border bg-card p-1">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label="Card grid view"
+                className={cn(
+                  "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
+                  viewMode === "grid"
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <LayoutGrid className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                aria-label="Table view"
+                className={cn(
+                  "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
+                  viewMode === "table"
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <List className="size-3.5" />
+              </button>
+            </div>
+
+            <Button
               type="button"
-              onClick={() => setViewMode("grid")}
-              aria-label="Card grid view"
-              className={cn(
-                "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
-                viewMode === "grid"
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
+              onClick={openAddModal}
+              className="h-10 cursor-pointer rounded-full px-4 text-xs font-medium shadow-none"
             >
-              <LayoutGrid className="size-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              aria-label="Table view"
-              className={cn(
-                "flex size-8 cursor-pointer items-center justify-center rounded-full transition-colors",
-                viewMode === "table"
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <List className="size-3.5" />
-            </button>
+              <Plus className="size-4" />
+              Add Ticket
+            </Button>
           </div>
-
-          <Button
-            type="button"
-            onClick={openAddModal}
-            className="h-10 cursor-pointer rounded-full px-4 text-xs font-medium shadow-none"
-          >
-            <Plus className="size-4" />
-            Add Ticket
-          </Button>
         </div>
       </div>
 
@@ -391,27 +393,27 @@ function MyTicketsContent({ initialSearch }: { initialSearch: string }) {
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Category</div>
-                    <div className="mt-0.5 font-semibold text-foreground">
+                    <div className="mt-0.5 truncate font-semibold text-foreground">
                       {ticket.category}
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Submitted</div>
-                    <div className="mt-0.5 font-semibold text-foreground">
+                    <div className="mt-0.5 truncate font-semibold text-foreground">
                       {SHORT_DATE.format(new Date(ticket.createdAt))}
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Priority</div>
                     <div className="mt-1">
                       <TicketPriorityBadge priority={ticket.priority} />
                     </div>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-muted-foreground">Ticket ID</div>
-                    <div className="mt-0.5 font-mono font-semibold text-foreground">
+                    <div className="mt-0.5 truncate font-mono font-semibold text-foreground">
                       {ticket.ticketNumber}
                     </div>
                   </div>

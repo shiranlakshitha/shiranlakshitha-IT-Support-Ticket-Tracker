@@ -13,9 +13,9 @@ export function ApiErrorBanner({
   return (
     <Alert
       variant="destructive"
-      className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-card p-4"
+      className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-card p-4"
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <AlertCircle className="size-4 shrink-0" />
         <AlertDescription>{message}</AlertDescription>
       </div>

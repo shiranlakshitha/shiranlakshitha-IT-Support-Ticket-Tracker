@@ -80,7 +80,7 @@ export function ProfileView() {
     <div className="mx-auto w-full max-w-4xl p-4 sm:p-6 lg:p-8">
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         {/* Primary Profile Card */}
-        <Card className="flex flex-col gap-0 rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
+        <Card className="flex min-w-0 flex-col gap-0 rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
           <div className="flex flex-wrap items-center justify-between gap-4 p-6">
             <div className="flex items-center gap-4 min-w-0">
               <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-base font-bold text-secondary-foreground">
@@ -106,17 +106,17 @@ export function ProfileView() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border p-6 sm:grid-cols-2">
-            <div>
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border p-5 sm:grid-cols-2 sm:p-6">
+            <div className="min-w-0">
               <div className="text-xs font-medium text-muted-foreground">
                 Full Name
               </div>
-              <div className="mt-0.5 text-sm font-semibold text-foreground">
+              <div className="mt-0.5 break-words text-sm font-semibold text-foreground">
                 {user.name}
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="text-xs font-medium text-muted-foreground">
                 Email Address
               </div>
@@ -125,7 +125,7 @@ export function ProfileView() {
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="text-xs font-medium text-muted-foreground">
                 Account Role
               </div>
@@ -134,11 +134,11 @@ export function ProfileView() {
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="text-xs font-medium text-muted-foreground">
                 Account ID
               </div>
-              <div className="mt-0.5 font-mono text-sm font-semibold text-foreground">
+              <div className="mt-0.5 break-all font-mono text-sm font-semibold text-foreground">
                 {user.id}
               </div>
             </div>
@@ -238,7 +238,7 @@ export function ProfileView() {
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {[
                 { value: "light", label: "Light", icon: Sun },
                 { value: "dark", label: "Dark", icon: Moon },
@@ -252,13 +252,13 @@ export function ProfileView() {
                     type="button"
                     onClick={() => setTheme(option.value)}
                     className={cn(
-                      "flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-xs font-medium transition-colors",
+                      "flex h-10 cursor-pointer items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-medium transition-colors sm:gap-1.5 sm:text-xs",
                       active
                         ? "border-primary bg-secondary text-secondary-foreground"
                         : "border-border bg-card text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    <Icon className="size-3.5" />
+                    <Icon className="size-3.5 shrink-0" />
                     <span>{option.label}</span>
                   </button>
                 );

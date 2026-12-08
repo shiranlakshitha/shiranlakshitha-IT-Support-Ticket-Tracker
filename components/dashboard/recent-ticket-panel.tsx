@@ -41,16 +41,16 @@ export function RecentTicketPanel({
   }
 
   return (
-    <aside className="w-full border-t border-border bg-card p-6 xl:w-[340px] xl:shrink-0 xl:border-t-0 xl:border-l 2xl:w-[370px]">
+    <aside className="w-full border-t border-border bg-card p-4 sm:p-6 xl:w-[340px] xl:shrink-0 xl:border-t-0 xl:border-l 2xl:w-[370px]">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">
+        <h2 className="min-w-0 truncate text-base font-semibold tracking-tight text-foreground">
           {heading}
         </h2>
         <Button
           variant="outline"
           render={<Link href={`${detailHrefBase}/${ticket.id}`} />}
           nativeButton={false}
-          className="h-9 rounded-full border-border px-4 text-xs font-medium shadow-none"
+          className="h-9 shrink-0 rounded-full border-border px-4 text-xs font-medium shadow-none"
         >
           See Details
         </Button>
@@ -86,7 +86,7 @@ export function RecentTicketPanel({
           <div className="text-xs font-medium text-muted-foreground">
             Subject
           </div>
-          <div className="mt-0.5 text-sm font-semibold text-foreground">
+          <div className="mt-0.5 break-words text-sm font-semibold text-foreground">
             {ticket.title}
           </div>
         </div>
@@ -109,7 +109,7 @@ export function RecentTicketPanel({
           <div className="text-xs font-medium text-muted-foreground">
             Ticket Issue
           </div>
-          <p className="mt-1 text-sm leading-relaxed text-foreground/90">
+          <p className="mt-1 break-words text-sm leading-relaxed text-foreground/90">
             {ticket.description}
           </p>
         </div>

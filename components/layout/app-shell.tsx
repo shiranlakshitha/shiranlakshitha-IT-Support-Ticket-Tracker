@@ -212,94 +212,113 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Top Header Row matching Dashboard.jpg */}
-      <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center border-b border-border bg-card">
-        {/* Top-left rail toggle square */}
-        <div
-          className={cn(
-            "flex h-full shrink-0 items-center justify-center border-r border-border/60 transition-all duration-200",
-            "w-14 md:w-16",
-            expanded && "md:w-52 md:justify-between md:px-4"
-          )}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Open navigation menu"
-            onClick={() => setMobileOpen(true)}
-            className="cursor-pointer text-foreground md:hidden"
-          >
-            <Menu className="size-5" />
-          </Button>
-
-          {expanded && (
-            <span className="hidden text-sm font-semibold tracking-tight text-foreground md:inline">
-              IT Support
-            </span>
-          )}
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
-            onClick={() => setExpanded((prev) => !prev)}
-            className="hidden cursor-pointer text-accent-foreground hover:bg-secondary md:inline-flex"
-          >
-            {expanded ? (
-              <ChevronsLeft className="size-5" />
-            ) : (
-              <ChevronsRight className="size-5" />
+      <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-card">
+        <div className="flex h-16 items-center">
+          {/* Top-left rail toggle square */}
+          <div
+            className={cn(
+              "flex h-full shrink-0 items-center justify-center border-r border-border/60 transition-all duration-200",
+              "w-14 md:w-16",
+              expanded && "md:w-52 md:justify-between md:px-4"
             )}
-          </Button>
-        </div>
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Open navigation menu"
+              onClick={() => setMobileOpen(true)}
+              className="cursor-pointer text-foreground md:hidden"
+            >
+              <Menu className="size-5" />
+            </Button>
 
-        {/* Page title & right utility controls */}
-        <div className="flex flex-1 items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
-              {pageTitle}
-            </h1>
-            <span className="hidden sm:inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-              {isSupport ? "Support Portal" : "Employee Portal"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {searchOpen && (
-              <form
-                onSubmit={handleQuickSearch}
-                className="hidden sm:flex items-center gap-1.5"
-              >
-                <Input
-                  autoFocus
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search ticket # or title..."
-                  className="h-9 w-56 rounded-full border-border bg-background px-4 text-xs"
-                  aria-label="Search tickets"
-                />
-              </form>
+            {expanded && (
+              <span className="hidden text-sm font-semibold tracking-tight text-foreground md:inline">
+                IT Support
+              </span>
             )}
-
-            <span className="hidden md:inline-block text-xs font-medium text-muted-foreground">
-              {user.name}
-            </span>
 
             <Button
               type="button"
-              variant="outline"
-              size="icon-lg"
-              aria-label="Toggle quick search"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              className="size-10 cursor-pointer rounded-full border-border bg-secondary/70 hover:bg-secondary dark:bg-card dark:hover:bg-muted"
+              variant="ghost"
+              size="icon"
+              aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
+              onClick={() => setExpanded((prev) => !prev)}
+              className="hidden cursor-pointer text-accent-foreground hover:bg-secondary md:inline-flex"
             >
-              <Search className="size-4 text-foreground" />
+              {expanded ? (
+                <ChevronsLeft className="size-5" />
+              ) : (
+                <ChevronsRight className="size-5" />
+              )}
             </Button>
+          </div>
 
-            <ThemeToggle />
+          {/* Page title & right utility controls */}
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {pageTitle}
+              </h1>
+              <span className="hidden sm:inline-flex shrink-0 rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-semibold text-secondary-foreground">
+                {isSupport ? "Support Portal" : "Employee Portal"}
+              </span>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              {searchOpen && (
+                <form
+                  onSubmit={handleQuickSearch}
+                  className="hidden sm:flex items-center gap-1.5"
+                >
+                  <Input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search ticket # or title..."
+                    className="h-9 w-56 rounded-full border-border bg-background px-4 text-xs"
+                    aria-label="Search tickets"
+                  />
+                </form>
+              )}
+
+              <span className="hidden md:inline-block text-xs font-medium text-muted-foreground">
+                {user.name}
+              </span>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-lg"
+                aria-label="Toggle quick search"
+                aria-expanded={searchOpen}
+                onClick={() => setSearchOpen((prev) => !prev)}
+                className="size-10 cursor-pointer rounded-full border-border bg-secondary/70 hover:bg-secondary dark:bg-card dark:hover:bg-muted"
+              >
+                <Search className="size-4 text-foreground" />
+              </Button>
+
+              <ThemeToggle />
+            </div>
           </div>
         </div>
+
+        {searchOpen && (
+          <form
+            onSubmit={handleQuickSearch}
+            className="border-t border-border bg-card px-4 py-2.5 sm:hidden"
+          >
+            <Input
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search ticket # or title..."
+              className="h-9 w-full rounded-full border-border bg-background px-4 text-xs"
+              aria-label="Search tickets on mobile"
+            />
+          </form>
+        )}
       </header>
 
       <div className="flex flex-1 min-h-0">
@@ -321,7 +340,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setMobileOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 flex w-64 flex-col bg-rail text-rail-foreground shadow-xl">
+            <aside className="relative z-10 flex w-64 max-w-[80vw] flex-col overflow-y-auto bg-rail text-rail-foreground shadow-xl">
               <div className="flex h-16 items-center justify-between border-b border-white/15 px-4">
                 <span className="text-sm font-semibold text-white">
                   IT Support Desk

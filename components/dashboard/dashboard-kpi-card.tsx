@@ -30,15 +30,15 @@ export function DashboardKpiCard({
   children,
 }: DashboardKpiCardProps) {
   return (
-    <Card className="flex flex-col gap-0 rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
+    <Card className="flex min-w-0 flex-col gap-0 rounded-2xl border border-border bg-card py-0 shadow-none ring-0">
       {/* KPI Header */}
-      <div className="p-6 pb-5">
+      <div className="p-5 pb-4 sm:p-6 sm:pb-5">
         <div className="flex items-center gap-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground sm:size-14">
             {icon}
           </span>
-          <div>
-            <div className="text-sm font-medium text-muted-foreground">
+          <div className="min-w-0">
+            <div className="truncate text-sm font-medium text-muted-foreground">
               {kpiLabel}
             </div>
             <div className="mt-0.5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -50,7 +50,7 @@ export function DashboardKpiCard({
       </div>
 
       {/* List Section */}
-      <div className="flex flex-1 flex-col border-t border-border p-6 pt-5">
+      <div className="flex flex-1 flex-col border-t border-border p-5 pt-4 sm:p-6 sm:pt-5">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-foreground">
             {sectionTitle}

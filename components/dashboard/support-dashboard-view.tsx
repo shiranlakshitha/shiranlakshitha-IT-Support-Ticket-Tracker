@@ -84,7 +84,7 @@ export function SupportDashboardView() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col xl:flex-row">
-      <div className="flex-1 p-4 sm:p-6">
+      <div className="min-w-0 flex-1 p-4 sm:p-6">
         {error && (
           <ApiErrorBanner
             message={error}
